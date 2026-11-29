@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Yourtoppia（ユアトピア）｜3D動物園ローグライク</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#eef5e4; --panel:#ffffff; --panel2:#f4f9ec; --ink:#22331f; --ink2:#5a6b52;
+        --line:#cfdfc0; --accent:#2e9e5b; --accent2:#f2a81d; --danger:#d84a4a; --gold:#e9b949;
+        --sky:#bfe6f5; --chip:#e7f2da; --shadow:0 4px 14px rgba(34,60,30,.14);
+        --tab-on:#2e9e5b;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#131c14; --panel:#1d2a1e; --panel2:#243423; --ink:#e8f2e2; --ink2:#a9bfa2;
+          --line:#3a4f38; --accent:#43c474; --accent2:#f2b13d; --danger:#ff7a6b; --gold:#e9b949;
+          --sky:#1d2a1e; --chip:#2a3d29; --shadow:0 4px 14px rgba(0,0,0,.4);
+          --tab-on:#43c474;
+        }
+      }
+      *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+      html,body{ height:100%; }
+      body{
+        margin:0; font-family:"M PLUS Rounded 1c", system-ui, sans-serif;
+        background:var(--bg); color:var(--ink); overflow:hidden;
+        display:flex; flex-direction:column;
+      }
+      button, [role="button"], select, input{ min-height:2.25rem; font-family:inherit; }
+      button{ cursor:pointer; }
+
+      /* ===== HUD ===== */
+      header{
+        display:flex; align-items:center; gap:.45rem; flex-wrap:wrap;
+        padding:.4rem .6rem; background:var(--panel); border-bottom:2px solid var(--line);
+        z-index:30; position:relative;
+      }
+      .logo{ font-weight:800; font-size:1.15rem; letter-spacing:.02em; color:var(--accent); white-space:nowrap; }
+      .logo small{ color:var(--ink2); font-size:.68rem; font-weight:700; }
+      .verchip{ background:var(--accent2); color:#3a2a00; font-weight:800; font-size:.68rem;
+        padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
+      .hud{ display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; margin-left:auto; }
+      .stat{ background:var(--chip); border-radius:.6rem; padding:.22rem .55rem; font-weight:800;
+        font-size:.82rem; white-space:nowrap; }
+      .stat small{ display:block; font-size:.6rem; color:var(--ink2); font-weight:700; line-height:1; }
+      .stat.money{ color:#8a6d00; } .stat.fame{ color:#b3541e; }
+      @media (prefers-color-scheme: dark){ .stat.money{ color:var(--gold);} .stat.fame{ color:#ffb27a;} }
+
+      /* ===== Layout ===== */
+      #main{ flex:1; display:flex; min-height:0; position:relative; }
+      #sceneWrap{ flex:1; position:relative; min-width:0; background:var(--sky); }
+      #gl{ position:absolute; inset:0; }
+      #gl canvas{ display:block; }
+      .sceneHint{ position:absolute; left:.5rem; bottom:.5rem; background:rgba(0,0,0,.45); color:#fff;
+        font-size:.68rem; font-weight:700; padding:.25rem .55rem; border-radius:.5rem; pointer-events:none; }
+      #btnNextDay{
+        position:absolute; right:.7rem; bottom:.7rem; z-index:12;
+        background:linear-gradient(180deg,#ffb63d,#f28c13); color:#fff; border:none;
+        font-weight:800; font-size:1.02rem; padding:.7rem 1.2rem; border-radius:999px;
+        box-shadow:0 6px 16px rgba(180,100,0,.4);
+      }
+      #btnNextDay:active{ transform:scale(.97); }
+      #btnNextDay:disabled{ filter:grayscale(.6); opacity:.6; }
+
+      /* Ranking */
+      #rankPanel{
+        width:250px; flex:none; background:var(--panel); border-left:2px solid var(--line);
+        padding:.6rem; overflow-y:auto; z-index:20;
+      }
+      #rankPanel h3{ margin:.1rem 0 .5rem; font-size:.9rem; }
+      .rankRow{ border:1.5px solid var(--line); border-radius:.7rem; padding:.4rem .5rem; margin-bottom:.4rem; background:var(--panel2); }
+      .rankRow.me{ border-color:var(--accent2); background:linear-gradient(180deg, rgba(242,168,29,.14), transparent); }
+      .rankRow .rTop{ display:flex; justify-content:space-between; font-weight:800; font-size:.8rem; gap:.3rem; }
+      .rankRow .rFame{ font-size:.72rem; color:var(--ink2); font-weight:700; }
+      .bar{ height:7px; background:var(--line); border-radius:99px; margin-top:.3rem; overflow:hidden; }
+      .bar i{ display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .5s; }
+      .rankRow.me .bar i{ background:var(--accent2); }
+      .stageBadge{ font-size:.62rem; font-weight:800; padding:.08rem .4rem; border-radius:99px; background:var(--chip); white-space:nowrap; }
+      .stageBadge.world{ background:var(--gold); color:#3a2a00; }
+      .stageBadge.nation{ background:#9fd0ff; color:#0d3050; }
+      #goalNote{ font-size:.74rem; font-weight:700; color:var(--ink2); background:var(--chip);
+        border-radius:.6rem; padding:.45rem .55rem; margin-bottom:.55rem; line-height:1.5; }
+      #rankToggle{ display:none; }
+
+      /* Bottom panel */
+      #bottomPanel{ background:var(--panel); border-top:2px solid var(--line); z-index:25; position:relative; }
+      #tabs{ display:flex; gap:.35rem; padding:.45rem .6rem 0; }
+      .tabBtn{ flex:1; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        border-radius:.7rem .7rem 0 0; border-bottom:none; font-weight:800; font-size:.85rem; padding:.45rem .2rem; }
+      .tabBtn.on{ background:var(--tab-on); color:#fff; border-color:var(--tab-on); }
+      .tabBody{ height:31vh; min-height:170px; overflow-y:auto; padding:.6rem; border-top:2px solid var(--line); }
+      .tabPage{ display:none; } .tabPage.on{ display:block; }
+
+      .shopGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.55rem; }
+      .card{ border:2px solid var(--line); border-radius:.9rem; padding:.55rem; background:var(--panel2); position:relative; }
+      .card .emoji{ font-size:2rem; line-height:1; }
+      .card .nm{ font-weight:800; font-size:.92rem; margin-top:.15rem; }
+      .card .meta{ font-size:.7rem; color:var(--ink2); font-weight:700; line-height:1.55; }
+      .rar{ position:absolute; top:.45rem; right:.5rem; font-size:.68rem; font-weight:800; }
+      .rar.r0{ color:#7d8b74; } .rar.r1{ color:#2b7cd3; } .rar.r2{ color:#a04fd0; } .rar.r3{ color:#d99400; }
+      .buyBtn{ width:100%; margin-top:.4rem; background:var(--accent); color:#fff; border:none;
+        border-radius:.6rem; font-weight:800; padding:.45rem; font-size:.85rem; }
+      .buyBtn:disabled{ background:#9db59b; }
+      .buyBtn.placing{ background:var(--accent2); color:#3a2a00; }
+      .miniBtn{ border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:.55rem; font-weight:800; font-size:.75rem; padding:.3rem .6rem; }
+      .miniBtn.warn{ border-color:var(--danger); color:var(--danger); }
+      .miniBtn.go{ background:var(--accent); color:#fff; border-color:var(--accent); }
+      .rowBtns{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.5rem; }
+
+      /* Plot card overlay */
+      #plotCard{
+        position:absolute; left:.6rem; top:.6rem; z-index:11; width:min(300px, 84vw);
+        background:var(--panel); border:2px solid var(--line); border-radius:1rem; box-shadow:var(--shadow);
+        padding:.6rem .7rem; display:none; max-height:62%; overflow-y:auto;
+      }
+      #plotCard h4{ margin:0 0 .3rem; font-size:.95rem; }
+      #plotCard .sub{ font-size:.72rem; color:var(--ink2); font-weight:700; }
+      .animalRow{ display:flex; align-items:center; gap:.45rem; border-top:1px dashed var(--line); padding:.4rem 0; font-size:.8rem; }
+      .animalRow .ae{ font-size:1.35rem; }
+      .animalRow .ai{ flex:1; min-width:0; }
+      .animalRow .an{ font-weight:800; }
+      .meter{ height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:2px; }
+      .meter i{ display:block; height:100%; }
+      .meter.hp i{ background:#e2543e; } .meter.happy i{ background:#f2a81d; }
+      .habBtns{ display:grid; grid-template-columns:1fr 1fr; gap:.4rem; margin-top:.45rem; }
+      .habBtn{ border:2px solid var(--line); background:var(--panel2); border-radius:.7rem; padding:.45rem .3rem;
+        font-weight:800; font-size:.78rem; color:var(--ink); text-align:left; }
+      .habBtn:active{ border-color:var(--accent); }
+
+      /* Research */
+      .resGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.55rem; }
+      .resCard{ border:2px solid var(--line); border-radius:.9rem; padding:.55rem .65rem; background:var(--panel2); }
+      .resCard.done{ border-color:var(--accent); opacity:.75; }
+      .resCard .nm{ font-weight:800; font-size:.9rem; }
+      .resCard .ds{ font-size:.72rem; color:var(--ink2); font-weight:700; line-height:1.5; min-height:2.2em; }
+
+      /* Log */
+      #logList{ font-size:.78rem; line-height:1.65; font-weight:600; }
+      #logList .d{ color:var(--accent); font-weight:800; }
+      #logList .bad{ color:var(--danger); } #logList .good{ color:var(--accent); }
+      #reportCard{ background:var(--chip); border-radius:.8rem; padding:.55rem .7rem; font-size:.8rem;
+        font-weight:700; line-height:1.7; margin-bottom:.6rem; display:none; }
+
+      /* Online bar */
+      #onlineBar{ display:none; align-items:center; gap:.45rem; flex-wrap:wrap;
+        padding:.35rem .6rem; background:#20351f; color:#dff3d8; font-size:.75rem; font-weight:700; }
+      #onlineBar.show{ display:flex; }
+      #onlineBar .code{ background:#f2a81d; color:#3a2a00; padding:.1rem .5rem; border-radius:.4rem; font-weight:800; letter-spacing:.15em; }
+      #onlineBar button{ background:#35522f; color:#eaffdf; border:1px solid #5b7d52; border-radius:.5rem; font-size:.72rem; font-weight:800; padding:.25rem .55rem; min-height:2rem; }
+      #commLog{ display:none; width:100%; max-height:110px; overflow-y:auto; background:#16240f; border-radius:.5rem;
+        padding:.35rem .5rem; font-size:.68rem; line-height:1.6; font-family:ui-monospace, monospace; }
+      #commLog.show{ display:block; }
+
+      /* Modal */
+      #modalWrap{ position:fixed; inset:0; background:rgba(10,25,10,.55); display:none; z-index:60;
+        align-items:center; justify-content:center; padding:1rem; }
+      #modalWrap.show{ display:flex; }
+      #modalBox{ background:var(--panel); color:var(--ink); border-radius:1.2rem; max-width:520px; width:100%;
+        max-height:86vh; overflow-y:auto; padding:1.1rem 1.2rem; box-shadow:var(--shadow); }
+      #modalBox h2{ margin:.1rem 0 .6rem; font-size:1.25rem; }
+      #modalBox p, #modalBox li{ font-size:.86rem; line-height:1.7; font-weight:600; }
+      .draftGrid{ display:grid; gap:.55rem; }
+      .draftCard{ border:2px solid var(--accent2); background:var(--panel2); border-radius:.9rem; padding:.7rem .8rem;
+        text-align:left; width:100%; color:var(--ink); }
+      .draftCard .nm{ font-weight:800; font-size:1rem; }
+      .draftCard .ds{ font-size:.78rem; color:var(--ink2); font-weight:700; margin-top:.15rem; line-height:1.55; }
+
+      /* Title screen */
+      #titleScreen{ position:fixed; inset:0; z-index:50; overflow-y:auto;
+        background:linear-gradient(180deg,#8ed081 0%, #57a773 55%, #2e7d4f 100%); color:#fff; padding:1.2rem .9rem 2rem; }
+      @media (prefers-color-scheme: dark){ #titleScreen{ background:linear-gradient(180deg,#274d33,#17351f 60%,#0f2413); } }
+      .titleInner{ max-width:560px; margin:0 auto; }
+      .gameTitle{ font-size:2.6rem; font-weight:800; text-align:center; margin:.4rem 0 0; text-shadow:0 3px 0 rgba(0,0,0,.18); letter-spacing:.03em; }
+      .gameSub{ text-align:center; font-weight:800; opacity:.92; margin:.2rem 0 1rem; font-size:.92rem; }
+      .titleCard{ background:rgba(255,255,255,.96); color:#22331f; border-radius:1.2rem; padding:1rem 1.1rem; margin-bottom:.8rem; box-shadow:0 8px 20px rgba(0,0,0,.2); }
+      @media (prefers-color-scheme: dark){ .titleCard{ background:#1d2a1e; color:#e8f2e2; } }
+      .titleCard h3{ margin:.1rem 0 .6rem; font-size:1rem; }
+      .titleCard p{ font-size:.8rem; line-height:1.65; font-weight:600; margin:.3rem 0; }
+      .bigBtn{ width:100%; border:none; border-radius:.9rem; padding:.8rem; font-weight:800; font-size:1rem; margin-top:.45rem; }
+      .bigBtn.green{ background:#2e9e5b; color:#fff; } .bigBtn.orange{ background:#f28c13; color:#fff; }
+      .bigBtn.ghost{ background:transparent; border:2px solid #9db59b; color:inherit; }
+      .diffRow{ display:flex; gap:.45rem; }
+      .diffBtn{ flex:1; border:2px solid #cfdfc0; background:#f4f9ec; color:#22331f; border-radius:.8rem; padding:.55rem .2rem; font-weight:800; font-size:.82rem; }
+      @media (prefers-color-scheme: dark){ .diffBtn{ background:#243423; color:#e8f2e2; border-color:#3a4f38; } }
+      .diffBtn.on{ border-color:#f2a81d; background:#fff3d1; color:#6b4e00; }
+      @media (prefers-color-scheme: dark){ .diffBtn.on{ background:#4a3a10; color:#ffd968; } }
+      .diffBtn small{ display:block; font-size:.64rem; font-weight:700; opacity:.75; margin-top:.15rem; line-height:1.4; }
+      .txtIn{ width:100%; padding:.6rem .7rem; border:2px solid #cfdfc0; border-radius:.7rem; font-size:1rem; font-weight:700;
+        background:#fff; color:#22331f; text-transform:uppercase; }
+      @media (prefers-color-scheme: dark){ .txtIn{ background:#16240f; color:#e8f2e2; border-color:#3a4f38; } }
+      .txtIn.name{ text-transform:none; }
+      #bestRecord{ text-align:center; font-weight:800; font-size:.82rem; background:rgba(0,0,0,.22); border-radius:.8rem; padding:.5rem; }
+
+      /* Toast */
+      #toasts{ position:fixed; top:.6rem; left:50%; transform:translateX(-50%); z-index:80; display:flex; flex-direction:column; gap:.35rem; align-items:center; pointer-events:none; width:max-content; max-width:92vw; }
+      .toast{ background:rgba(20,35,18,.92); color:#fff; font-weight:800; font-size:.82rem; padding:.5rem .9rem; border-radius:999px; box-shadow:var(--shadow); text-align:center; }
+      .toast.bad{ background:rgba(140,30,20,.93); } .toast.gold{ background:rgba(160,110,0,.95); }
+
+      @media (max-width:760px){
+        #rankPanel{ position:absolute; right:0; top:0; bottom:0; display:none; box-shadow:var(--shadow); width:min(270px,82vw); }
+        #rankPanel.open{ display:block; }
+        #rankToggle{ display:block; position:absolute; right:.6rem; top:.6rem; z-index:13;
+          background:var(--panel); border:2px solid var(--line); color:var(--ink); border-radius:999px;
+          font-weight:800; font-size:.78rem; padding:.45rem .8rem; box-shadow:var(--shadow); }
+        .tabBody{ height:34vh; }
+        .logo{ font-size:1rem; }
+        .stat{ font-size:.74rem; padding:.18rem .45rem; }
+        #btnNextDay{ font-size:.92rem; padding:.62rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">🦁 Yourtoppia <small>ユアトピア</small></div>
+      <span class="verchip">バージョン 1</span>
+      <div class="hud">
+        <div class="stat"><small>DAY</small><span id="hudDay">-</span></div>
+        <div class="stat"><small>季節・天気</small><span id="hudSeason">-</span></div>
+        <div class="stat money"><small>資金</small><span id="hudMoney">-</span></div>
+        <div class="stat fame"><small>名声</small><span id="hudFame">-</span></div>
+        <div class="stat"><small>順位</small><span id="hudRank">-</span></div>
+        <div class="stat"><small>研究pt</small><span id="hudRp">-</span></div>
+      </div>
+    </header>
+
+    <div id="onlineBar">
+      <span id="netStatus">📡 ソロプレイ</span>
+      <span id="netCodeWrap" style="display:none">ルーム <span class="code" id="netCode">----</span></span>
+      <button id="btnResync" type="button">🔄 状態を再送</button>
+      <button id="btnCommLog" type="button">📋 通信ログ</button>
+      <button id="btnLeaveNet" type="button">🚪 退出</button>
+      <div id="commLog"></div>
+    </div>
+
+    <div id="main">
+      <div id="sceneWrap">
+        <div id="gl"></div>
+        <button id="rankToggle" type="button">🏆 ランキング</button>
+        <div id="plotCard"></div>
+        <div class="sceneHint">ドラッグ： 回転 ／ ピンチ・ホイール: ズーム ／ 区画タップ: 詳細</div>
+        <button id="btnNextDay" type="button">🌅 次の日へ</button>
+      </div>
+      <aside id="rankPanel">
+        <h3>🏆 名声ランキング</h3>
+        <div id="goalNote"></div>
+        <div id="rankList"></div>
+        <h3 style="margin-top:.9rem">📖 園の記録</h3>
+        <div id="zooStats" style="font-size:.78rem;font-weight:700;line-height:1.8;color:var(--ink2)"></div>
+      </aside>
+    </div>
+
+    <div id="bottomPanel">
+      <div id="tabs">
+        <button class="tabBtn on" data-tab="shop" type="button">🛒 動物ショップ</button>
+        <button class="tabBtn" data-tab="research" type="button">🔬 研究</button>
+        <button class="tabBtn" data-tab="log" type="button">📰 レポート＆ログ</button>
+      </div>
+      <div class="tabBody">
+        <div class="tabPage on" id="tab-shop">
+          <b style="font-size:.85rem">🗺️ 区画マップ（タップで選択／配置先に）</b>
+          <div id="plotMap" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.45rem 0 .7rem"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem">
+            <b style="font-size:.85rem">本日の入荷（毎日入れ替わります）</b>
+            <button class="miniBtn" id="btnReroll" type="button">🎲 入れ替え 30G</button>
+          </div>
+          <div class="shopGrid" id="shopGrid"></div>
+          <p style="font-size:.72rem;color:var(--ink2);font-weight:700;line-height:1.6">
+            買いたい動物の「購入」を押してから、入れる区画を選んでね。生息地が合う区画だと幸福度が上がり、魅力もアップ！
+            同じ種類を2匹入れると繁殖で赤ちゃんが生まれるかも。
+          </p>
+        </div>
+        <div class="tabPage" id="tab-research">
+          <p style="font-size:.78rem;font-weight:700;color:var(--ink2);margin:.1rem 0 .55rem">
+            研究ポイントは毎日もらえます（名声が高いほど多め）。園を豪華にする技術を解放しよう。
+          </p>
+          <div class="resGrid" id="resGrid"></div>
+        </div>
+        <div class="tabPage" id="tab-log">
+          <div id="reportCard"></div>
+          <div id="logList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalWrap"><div id="modalBox"></div></div>
+    <div id="toasts"></div>
+
+    <!-- ===== Title screen ===== -->
+    <div id="titleScreen">
+      <div class="titleInner">
+        <div class="gameTitle">🦁 Yourtoppia</div>
+        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 1</span></p>
+
+        <div class="titleCard">
+          <h3>🎯 あそびかた（かんたん）</h3>
+          <p>① 区画をタップして生息地つきの飼育スペースを作る → ② ショップで動物を買って入れる → ③「次の日へ」で来園者が来てお金と名声が入る。</p>
+          <p>名声ランキングは <b>地方 → 全国 → 世界</b> の3段階。ライバル園3つを抜いて、<b>世界一ライン</b>を先に超えたらクリア！ 資金がマイナスになると<b>倒産でゲームオーバー</b>。</p>
+          <p>動物の幸福度・健康、相性ボーナス、繁殖、研究、季節と天気、数日ごとのパーク3択…やり込み要素たっぷり。詳しくは下の「ルール説明」へ。</p>
+          <button class="bigBtn ghost" id="btnHelp" type="button">📖 ルール説明をみる</button>
+        </div>
+
+        <div class="titleCard">
+          <h3>🏡 動物園の名前</h3>
+          <input class="txtIn name" id="zooNameIn" maxlength="12" value="ゆあとぴあ動物園" />
+          <h3 style="margin-top:.9rem">⚙️ 難易度</h3>
+          <div class="diffRow">
+            <button class="diffBtn" data-diff="easy" type="button">やさしい<small>資金多め・維持費安め<br />ライバルゆっくり</small></button>
+            <button class="diffBtn on" data-diff="normal" type="button">ふつう<small>標準バランス<br />おすすめ</small></button>
+            <button class="diffBtn" data-diff="hard" type="button">むずかしい<small>資金少なめ・維持費高め<br />ライバル速い</small></button>
+          </div>
+          <button class="bigBtn green" id="btnSolo" type="button">▶ ソロではじめる</button>
+          <div id="bestRecord" style="margin-top:.7rem">🏅 ベスト記録： まだなし</div>
+        </div>
+
+        <div class="titleCard">
+          <h3>🤝 オンライン協力（2人で1つの園を共同経営）</h3>
+          <p>ホストが部屋を作り、ゲストが4文字コードで参加。資金・名声・動物は<b>全部共有</b>で、2人とも自由に操作できます。協力してライバルを抜き、世界一を目指そう！</p>
+          <button class="bigBtn orange" id="btnHost" type="button">🏠 部屋を作る（ホスト）</button>
+          <div style="display:flex;gap:.45rem;margin-top:.5rem">
+            <input class="txtIn" id="joinCodeIn" maxlength="4" placeholder="4文字コード" style="flex:1" />
+            <button class="bigBtn green" id="btnJoin" type="button" style="width:auto;margin-top:0;padding:.8rem 1.1rem">参加</button>
+          </div>
+          <p id="netMsg" style="color:#b3541e;font-weight:800"></p>
+        </div>
+
+        <p style="text-align:center;font-size:.72rem;font-weight:700;opacity:.85">3D園内はドラッグで回転、ピンチでズーム。動物たちは絵文字で元気に動き回ります。</p>
+      </div>
+    </div>
+
+<script>
+"use strict";
+/* =========================================================
+   Yourtoppia バージョン 1
+   ローグライク動物園経営： ソロ / PeerJS協力（ホスト権威型）
+   ========================================================= */
+const APP_VER = "1";
+const PEER_PREFIX = "yourtoppia-v1-";
+
+/* ---------- データ ---------- */
+const HABITATS = {
+  sav: { name:"サバンナ", emoji:"🌾", color:0xdec078, ground:"#dec078", like:"sun"  },
+  forest:{ name:"森林",   emoji:"🌲", color:0x69b96c, ground:"#69b96c", like:"cloud"},
+  water:{ name:"水辺",    emoji:"💧", color:0x63b3d6, ground:"#63b3d6", like:"rain" },
+  desert:{ name:"砂漠",   emoji:"🏜️", color:0xecca8d, ground:"#ecca8d", like:"sun"  },
+  snow: { name:"雪原",    emoji:"❄️", color:0xeaf4fa, ground:"#eaf4fa", like:"snow" },
+  jungle:{ name:"ジャングル", emoji:"🌴", color:0x35a065, ground:"#35a065", like:"rain" },
+};
+const RARITY = [
+  { name:"コモン",   star:"★1", w:55 },
+  { name:"レア",     star:"★2", w:30 },
+  { name:"エピック", star:"★3", w:12 },
+  { name:"伝説",     star:"★4 伝説", w:3 },
+];
+/* n名前 e絵文字 h生息地 rレア度 c価格 a魅力 u維持費/日 */
+const SPECIES = [
+  /* サバンナ */
+  {n:"プレーリードッグ", e:"🐿️", h:"sav", r:0, c:70,  a:11, u:3},
+  {n:"シマウマ",        e:"🦓", h:"sav", r:0, c:90,  a:14, u:4},
+  {n:"キリン",          e:"🦒", h:"sav", r:1, c:260, a:30, u:8},
+  {n:"チーター",        e:"🐆", h:"sav", r:1, c:300, a:34, u:9},
+  {n:"サイ",            e:"🦏", h:"sav", r:2, c:480, a:58, u:15},
+  {n:"ライオン",        e:"🦁", h:"sav", r:2, c:520, a:62, u:16},
+  {n:"ホワイトライオン", e:"🦁", h:"sav", r:3, c:1100,a:140,u:30},
+  /* 森林 */
+  {n:"タヌキ",          e:"🦝", h:"forest", r:0, c:80,  a:13, u:3},
+  {n:"シカ",            e:"🦌", h:"forest", r:0, c:100, a:15, u:4},
+  {n:"モリフクロウ",    e:"🦉", h:"forest", r:1, c:240, a:28, u:7},
+  {n:"キツネ",          e:"🦊", h:"forest", r:1, c:280, a:32, u:8},
+  {n:"クマ",            e:"🐻", h:"forest", r:2, c:500, a:60, u:15},
+  {n:"オオカミ",        e:"🐺", h:"forest", r:2, c:540, a:64, u:16},
+  {n:"ツチノコ",        e:"🐍", h:"forest", r:3, c:1000,a:130,u:26},
+  /* 水辺 */
+  {n:"カエル",          e:"🐸", h:"water", r:0, c:60,  a:10, u:2},
+  {n:"カメ",            e:"🐢", h:"water", r:0, c:90,  a:13, u:3},
+  {n:"カワウソ",        e:"🦦", h:"water", r:1, c:250, a:30, u:7},
+  {n:"フラミンゴ",      e:"🦩", h:"water", r:1, c:270, a:33, u:8},
+  {n:"カバ",            e:"🦛", h:"water", r:2, c:520, a:60, u:16},
+  {n:"ワニ",            e:"🐊", h:"water", r:2, c:500, a:58, u:15},
+  {n:"水龍",            e:"🐉", h:"water", r:3, c:1050,a:135,u:28},
+  /* 砂漠 */
+  {n:"トカゲ",          e:"🦎", h:"desert", r:0, c:65,  a:10, u:2},
+  {n:"スナネコ",        e:"🐱", h:"desert", r:0, c:90,  a:14, u:3},
+  {n:"サソリ",          e:"🦂", h:"desert", r:0, c:75,  a:12, u:3},
+  {n:"フェネック",      e:"🦊", h:"desert", r:1, c:255, a:31, u:7},
+  {n:"ラクダ",          e:"🐪", h:"desert", r:1, c:280, a:32, u:8},
+  {n:"アラビアオリックス", e:"🐐", h:"desert", r:2, c:480, a:56, u:14},
+  {n:"スフィンクス",    e:"🗿", h:"desert", r:3, c:1000,a:128,u:25},
+  /* 雪原 */
+  {n:"ユキウサギ",      e:"🐇", h:"snow", r:0, c:80,  a:12, u:3},
+  {n:"ペンギン",        e:"🐧", h:"snow", r:0, c:95,  a:15, u:4},
+  {n:"アザラシ",        e:"🦭", h:"snow", r:0, c:100, a:16, u:4},
+  {n:"シロフクロウ",    e:"🦉", h:"snow", r:1, c:250, a:29, u:7},
+  {n:"トナカイ",        e:"🦌", h:"snow", r:1, c:260, a:30, u:8},
+  {n:"シロクマ",        e:"🐻‍❄️", h:"snow", r:2, c:560, a:66, u:17},
+  {n:"オーロラペンギン", e:"🐧", h:"snow", r:3, c:1050,a:132,u:27},
+  /* ジャングル */
+  {n:"リスザル",        e:"🐒", h:"jungle", r:0, c:85,  a:13, u:3},
+  {n:"オウム",          e:"🦜", h:"jungle", r:0, c:90,  a:14, u:3},
+  {n:"ナマケモノ",      e:"🦥", h:"jungle", r:1, c:260, a:30, u:7},
+  {n:"クジャク",        e:"🦚", h:"jungle", r:1, c:270, a:34, u:8},
+  {n:"ゴリラ",          e:"🦍", h:"jungle", r:2, c:540, a:64, u:16},
+  {n:"トラ",            e:"🐅", h:"jungle", r:2, c:580, a:70, u:18},
+  {n:"ゴールデンモンキー", e:"🐒", h:"jungle", r:3, c:1020,a:130,u:26},
+];
+const RESEARCH = [
+  { id:"ad",     n:"📣 広告キャンペーン", d:"名声の獲得量 +25%", cost:2 },
+  { id:"food",   n:"🍖 エサ改良",         d:"全動物の幸福度の上限が上がりやすくなる（目標 +12)", cost:2 },
+  { id:"vet",    n:"🏥 獣医チーム",       d:"毎日の健康回復 +10、病気になりにくい", cost:3 },
+  { id:"breed",  n:"💕 繁殖プログラム",   d:"繁殖の確率が大きくアップ", cost:3 },
+  { id:"sns",    n:"📸 SNS映えスポット",  d:"全動物の魅力 +15%", cost:4 },
+  { id:"save",   n:"🧾 節約経営",         d:"動物の維持費 -20%", cost:3 },
+  { id:"vip",    n:"👑 VIPツアー",        d:"入園収入 +30%", cost:5 },
+  { id:"expand", n:"🔨 拡張工事",         d:"区画の定員 +1（4→5匹）", cost:4 },
+];
+const PERKS = [
+  { id:"donate", n:"💝 寄付金",           d:"すぐに +300G もらえる", once:true },
+  { id:"appeal", n:"✨ 人気ブースター",    d:"全動物の魅力 +10%（永続・重ねがけ可）" },
+  { id:"food",   n:"🥕 エサ代割引",       d:"動物の維持費 -15%（永続・重ねがけ可）" },
+  { id:"fame",   n:"📺 名声ブーム",       d:"すぐに名声 +150", once:true },
+  { id:"health", n:"💊 健康保険",         d:"毎日の健康回復 +8（永続・重ねがけ可）" },
+  { id:"breed",  n:"🐣 繁殖ブーム",       d:"繁殖の確率アップ（永続・重ねがけ可）" },
+  { id:"ad",     n:"🗼 広告塔",           d:"名声の獲得量 +15%（永続・重ねがけ可）" },
+  { id:"plot",   n:"🔌 節電＆節水",       d:"区画の維持費が半分（永続）" },
+  { id:"rare",   n:"🔍 レアハンター",     d:"ショップにレア以上が出やすくなる（永続）" },
+  { id:"gold",   n:"🥚 金の卵",           d:"毎日 +25G の副収入（永続・重ねがけ可）" },
+];
+const SEASONS = [
+  { n:"春", e:"🌸", vis:1.10 }, { n:"夏", e:"🌻", vis:1.05 },
+  { n:"秋", e:"🍁", vis:1.00 }, { n:"冬", e:"⛄", vis:0.85 },
+];
+const WEATHERS = {
+  sun:  { n:"晴れ", e:"☀️", vis:1.15 },
+  cloud:{ n:"曇り", e:"☁️", vis:1.00 },
+  rain: { n:"雨",   e:"🌧️", vis:0.70 },
+  snow: { n:"雪",   e:"🌨️", vis:0.85 },
+  heat: { n:"猛暑", e:"🥵", vis:0.90 },
+  wind: { n:"強風", e:"🌬️", vis:0.80 },
+};
+const DIFFS = {
+  easy:   { n:"やさしい", money:1700, upkeep:0.8, rival:0.7,  line:2200 },
+  normal: { n:"ふつう",   money:1200, upkeep:1.0, rival:1.0,  line:3000 },
+  hard:   { n:"むずかしい", money:900, upkeep:1.25, rival:1.45, line:3800 },
+};
+const RIVAL_DEFS = [
+  { n:"サファリキングダム", e:"🦁", fame:700 },
+  { n:"ワイルドワールド",   e:"🌍", fame:450 },
+  { n:"もふもふパラダイス", e:"🐰", fame:250 },
+];
+const PLOT_COUNT = 12, PLOT_COLS = 4;
+const BUILD_COST = 150, PLOT_UPKEEP = 12, REROLL_COST = 30, HEAL_COST = 40, TICKET = 2;
+
+/* ---------- ユーティリティ ---------- */
+const $ = (s)=>document.querySelector(s);
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const irnd = (a,b)=>Math.floor(rnd(a,b+1));
+const pick = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+let uidC = 1;
+const uid = ()=> (uidC++) + "-" + Math.floor(Math.random()*1e6);
+function toast(msg, cls){
+  const t = document.createElement("div");
+  t.className = "toast" + (cls ? " "+cls : "");
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .4s"; setTimeout(()=>t.remove(), 420); }, 2600);
+}
+function stageOf(fame){ return fame >= 1800 ? 2 : fame >= 600 ? 1 : 0; }
+const STAGE_NAMES = ["地方","全国","世界"];
+
+/* ---------- ゲーム状態 ---------- */
+let S = null;               // 共有ゲーム状態（ホスト/ソロが保持、ゲストはスナップショットで受信）
+const UI = { selPlot:-1, placing:-1, tab:"shop", diff:"normal", dismissedReport:0 };
+
+function newState(diffKey, zooName){
+  const d = DIFFS[diffKey];
+  const st = {
+    ver: APP_VER, diff: diffKey, zooName: zooName || "ゆあとぴあ動物園",
+    day: 1, money: d.money, fame: 0, rp: 1,
+    weather: "sun", plots: [], animals: [], shop: [],
+    research: [], perks: [], draftChoices: null, draftDay: 0,
+    rivals: RIVAL_DEFS.map(r=>({ n:r.n, e:r.e, fame:r.fame, overtakeMsgAt:0 })),
+    log: [], lastReport: null, over: false, won: false, rivalWarned: false,
+    totalVisitors: 0, babiesBorn: 0,
+  };
+  for (let i=0;i<PLOT_COUNT;i++) st.plots.push({ hab:null });
+  st.shop = genShop(st);
+  pushLog(st, "🎉 「" + st.zooName + "」開園！ 目指せ世界一の動物園！");
+  return st;
+}
+function pushLog(st, msg, cls){
+  st.log.unshift({ day: st.day, msg: msg, cls: cls || "" });
+  if (st.log.length > 80) st.log.length = 80;
+}
+function seasonOf(st){ return SEASONS[Math.floor((st.day-1)/10) % 4]; }
+function capacity(st){ return st.research.includes("expand") ? 5 : 4; }
+function animalsIn(st, plotIdx){ return st.animals.filter(a=>a.plot===plotIdx); }
+function perkCount(st, id){ return st.perks.filter(p=>p===id).length; }
+
+function rollWeather(st){
+  const sIdx = Math.floor((st.day-1)/10) % 4;
+  let pool;
+  if (sIdx===3) pool = ["cloud","snow","snow","sun","wind","cloud"];
+  else if (sIdx===1) pool = ["sun","sun","heat","cloud","rain","wind"];
+  else pool = ["sun","sun","cloud","cloud","rain","wind"];
+  return pick(pool);
+}
+function genShop(st){
+  const rareBoost = perkCount(st,"rare") > 0;
+  const out = [];
+  for (let i=0;i<3;i++){
+    let roll = Math.random()*100, rar;
+    if (roll < 3 + (rareBoost?3:0)) rar = 3;
+    else if (roll < 15 + (rareBoost?7:0)) rar = 2;
+    else if (roll < 45 + (rareBoost?10:0)) rar = 1;
+    else rar = 0;
+    const pool = SPECIES.map((s,idx)=>idx).filter(idx=>SPECIES[idx].r===rar);
+    out.push(pick(pool));
+  }
+  return out;
+}
+
+/* ---------- 魅力・相性計算 ---------- */
+function animalAppeal(st, a){
+  const sp = SPECIES[a.sp];
+  const plot = st.plots[a.plot];
+  let v = sp.a;
+  if (a.baby) v *= 0.45;
+  const match = plot.hab === sp.h;
+  if (!match) v *= 0.7;
+  v *= 0.55 + a.happy/200;               // 幸福度で 0.55〜1.05倍
+  if (a.health < 40) v *= 0.5;           // 病気は半減
+  const mates = animalsIn(st, a.plot);
+  const sameSp = mates.filter(m=>m.sp===a.sp).length;
+  if (sameSp >= 2) v *= 1.15;            // なかよしボーナス
+  const kinds = new Set(mates.map(m=>m.sp)).size;
+  if (kinds >= 3) v *= 1.10;             // 多様性ボーナス
+  const row = Math.floor(a.plot/PLOT_COLS), col = a.plot%PLOT_COLS;
+  const nb = [[row-1,col],[row+1,col],[row,col-1],[row,col+1]];
+  for (const [r,c] of nb){
+    if (r<0||c<0||r>=PLOT_COUNT/PLOT_COLS||c>=PLOT_COLS) continue;
+    const np = st.plots[r*PLOT_COLS+c];
+    if (np.hab && np.hab === plot.hab){ v *= 1.08; break; }  // 隣接ボーナス
+  }
+  if (st.research.includes("sns")) v *= 1.15;
+  v *= 1 + 0.10*perkCount(st,"appeal");
+  return Math.round(v);
+}
+function totalAppeal(st){ return st.animals.reduce((s,a)=>s+animalAppeal(st,a),0); }
+
+/* ---------- アクション（ソロ/ホスト共通で適用） ---------- */
+function applyAction(st, a){
+  if (st.over) return { err:"ゲームは終了しています" };
+  switch(a.k){
+    case "build": {
+      const p = st.plots[a.plot];
+      if (!p || p.hab) return { err:"その区画は使用中です" };
+      if (!HABITATS[a.hab]) return { err:"生息地が不正です" };
+      if (st.money < BUILD_COST) return { err:"資金が足りません" };
+      st.money -= BUILD_COST; p.hab = a.hab;
+      pushLog(st, "🔨 区画" + (a.plot+1) + " に " + HABITATS[a.hab].emoji + HABITATS[a.hab].name + " の飼育スペースを作った");
+      return { ok:true };
+    }
+    case "buy": {
+      const spIdx = st.shop[a.shop];
+      if (spIdx === undefined) return { err:"その動物は売り切れです" };
+      const sp = SPECIES[spIdx];
+      const p = st.plots[a.plot];
+      if (!p || !p.hab) return { err:"先に区画を作ってください" };
+      if (animalsIn(st, a.plot).length >= capacity(st)) return { err:"その区画は満員です" };
+      if (st.money < sp.c) return { err:"資金が足りません" };
+      st.money -= sp.c;
+      st.animals.push({ id: uid(), sp: spIdx, plot: a.plot, happy: 75, health: 90, baby:false, babyDays:0 });
+      st.shop.splice(a.shop,1);
+      pushLog(st, sp.e + " " + sp.n + " が区画" + (a.plot+1) + " にやってきた！" + (p.hab!==sp.h ? "（生息地が合っていない…幸福度ダウン）" : ""));
+      return { ok:true };
+    }
+    case "reroll": {
+      if (st.money < REROLL_COST) return { err:"資金が足りません" };
+      st.money -= REROLL_COST; st.shop = genShop(st);
+      return { ok:true };
+    }
+    case "sell": {
+      const i = st.animals.findIndex(x=>x.id===a.id);
+      if (i<0) return { err:"動物が見つかりません" };
+      const an = st.animals[i], sp = SPECIES[an.sp];
+      const price = Math.floor(sp.c * (an.baby?0.25:0.5));
+      st.money += price; st.animals.splice(i,1);
+      pushLog(st, sp.e + " " + sp.n + " を他の園へお引越しさせた（+" + price + "G）");
+      return { ok:true };
+    }
+    case "heal": {
+      const an = st.animals.find(x=>x.id===a.id);
+      if (!an) return { err:"動物が見つかりません" };
+      if (st.money < HEAL_COST) return { err:"資金が足りません" };
+      st.money -= HEAL_COST; an.health = 100;
+      pushLog(st, "🏥 " + SPECIES[an.sp].n + " を治療した（-" + HEAL_COST + "G）");
+      return { ok:true };
+    }
+    case "research": {
+      const r = RESEARCH.find(x=>x.id===a.id);
+      if (!r || st.research.includes(a.id)) return { err:"研究できません" };
+      if (st.rp < r.cost) return { err:"研究ポイントが足りません" };
+      st.rp -= r.cost; st.research.push(a.id);
+      pushLog(st, "🔬 研究「" + r.n + "」が完了！", "good");
+      return { ok:true };
+    }
+    case "draft": {
+      if (!st.draftChoices || !st.draftChoices.includes(a.id)) return { err:"選べません" };
+      const p = PERKS.find(x=>x.id===a.id);
+      st.perks.push(a.id); st.draftChoices = null;
+      if (a.id==="donate"){ st.money += 300; }
+      if (a.id==="fame"){ st.fame += 150; }
+      pushLog(st, "🎁 パーク「" + p.n + "」を獲得！ " + p.d, "good");
+      return { ok:true };
+    }
+    case "endday": return endDay(st);
+  }
+  return { err:"不明な操作です" };
+}
+
+/* ---------- 1日の精算 ---------- */
+function endDay(st){
+  const season = seasonOf(st), wth = WEATHERS[st.weather];
+  const appeal = totalAppeal(st);
+  let visitors = Math.round(appeal * (0.9 + st.fame/4200) * wth.vis * season.vis);
+  if (st.animals.length===0) visitors = 0;
+  let incomeMul = 1 + (st.research.includes("vip") ? 0.3 : 0);
+  let income = Math.round(visitors * TICKET * incomeMul);
+  income += 25 * perkCount(st,"gold");
+  const upkeepMul = DIFFS[st.diff].upkeep * (st.research.includes("save")?0.8:1) * (1 - 0.15*perkCount(st,"food"));
+  const upAnimals = Math.round(st.animals.reduce((s,a)=> s + SPECIES[a.sp].u * (a.baby?0.5:1), 0) * upkeepMul);
+  const upPlots = Math.round(st.plots.filter(p=>p.hab).length * PLOT_UPKEEP * (perkCount(st,"plot")>0 ? 0.5 : 1));
+  const upkeep = upAnimals + upPlots;
+  const fameMul = (1 + (st.research.includes("ad")?0.25:0) + 0.15*perkCount(st,"ad"));
+  let fameGain = Math.round((visitors/8) * fameMul);
+  st.money += income - upkeep;
+  st.fame += fameGain;
+  st.totalVisitors += visitors;
+  const rpGain = 1 + Math.floor(st.fame/900);
+  st.rp += rpGain;
+
+  /* 幸福度・健康・成長 */
+  for (const an of st.animals){
+    const sp = SPECIES[an.sp], plot = st.plots[an.plot];
+    let target = 62;
+    if (plot.hab === sp.h) target += 25; else target -= 25;
+    if (HABITATS[sp.h].like === st.weather) target += 10;
+    if (st.research.includes("food")) target += 12;
+    if (animalsIn(st, an.plot).length > 3) target -= 10;
+    an.happy = clamp(an.happy + clamp(target - an.happy, -14, 14), 5, 100);
+    an.health = clamp(an.health - irnd(0,5) + (st.research.includes("vet")?10:0) + 8*perkCount(st,"health") + 4, 5, 100);
+    if (an.baby){ an.babyDays++; if (an.babyDays >= 4){ an.baby = false; pushLog(st, "🎂 " + sp.n + " の赤ちゃんが大人になった！"); } }
+  }
+  /* 繁殖 */
+  const born = [];
+  for (let pi=0; pi<PLOT_COUNT; pi++){
+    const mates = animalsIn(st, pi);
+    if (mates.length >= capacity(st)) continue;
+    const bySp = {};
+    mates.forEach(m=>{ if(!m.baby) (bySp[m.sp] = bySp[m.sp]||[]).push(m); });
+    for (const k in bySp){
+      if (bySp[k].length >= 2 && bySp[k].every(m=>m.happy>=70)){
+        const ch = 0.20 + (st.research.includes("breed")?0.18:0) + 0.12*perkCount(st,"breed");
+        if (Math.random() < ch){
+          const baby = { id: uid(), sp:+k, plot: pi, happy: 85, health: 95, baby:true, babyDays:0 };
+          st.animals.push(baby); born.push(SPECIES[+k].n); st.babiesBorn++;
+          break;
+        }
+      }
+    }
+  }
+  born.forEach(n=> pushLog(st, "🐣 " + n + " の赤ちゃんが生まれた！", "good"));
+
+  /* ライバル成長 */
+  const dMul = DIFFS[st.diff].rival;
+  for (const r of st.rivals){
+    let g = (14 + st.day*0.5) * rnd(0.7,1.3) * dMul;
+    if (Math.random() < 0.06){ g += irnd(60,140); pushLog(st, "📺 ライバル「" + r.n + "」がテレビで特集された！ 名声大幅アップ", "bad"); }
+    r.fame += Math.round(g);
+  }
+  const myRank = 1 + st.rivals.filter(r=>r.fame > st.fame).length;
+  const topRival = st.rivals.reduce((m,r)=>Math.max(m,r.fame),0);
+  if (!st.rivalWarned && topRival >= DIFFS[st.diff].line){
+    st.rivalWarned = true;
+    pushLog(st, "⚠️ ライバルが世界一ラインに到達！ 抜き返さないと先を越される…！", "bad");
+  }
+
+  /* ランダムイベント */
+  let evMsg = null;
+  if (Math.random() < 0.4 && st.animals.length > 0){
+    const ev = irnd(0,6);
+    if (ev===0){ st.fame += 80; evMsg = "📺 テレビの取材が来た！ 名声 +80"; }
+    else if (ev===1){ st.money += 200; evMsg = "💝 動物好きの富豪から寄付！ +200G"; }
+    else if (ev===2){ const b = irnd(80,220); st.money += b; evMsg = "🚌 観光バスが来園！ 臨時収入 +" + b + "G"; }
+    else if (ev===3){ const an = pick(st.animals); an.health = Math.max(10, an.health-45); evMsg = "🤒 " + SPECIES[an.sp].n + " が体調を崩した…治療してあげよう"; }
+    else if (ev===4 && st.animals.some(a=>a.baby)){ st.fame += 60; evMsg = "🐣 赤ちゃんがSNSでバズった！ 名声 +60"; }
+    else if (ev===5){ st.money = Math.max(0, st.money-50); evMsg = "🧒 迷子のお知らせ対応でバタバタ… -50G"; }
+    else if (ev===6){ const b = appeal >= 400 ? 120 : 25; st.fame += b; evMsg = "📰 有名評論家が訪問！ 名声 +" + b; }
+    if (evMsg) pushLog(st, "🎲 イベント： " + evMsg);
+  }
+
+  const report = { day: st.day, visitors, income, upkeep, profit: income-upkeep, fameGain, rpGain,
+                   appeal, weather: st.weather, season: season.n, event: evMsg, born: born.length };
+  st.lastReport = report;
+  pushLog(st, "🌅 " + st.day + "日目： 来園者 " + visitors + "人 / 収入 " + income + "G / 維持費 -" + upkeep + "G / 名声 +" + fameGain);
+
+  st.day++;
+  st.weather = rollWeather(st);
+  st.shop = genShop(st);
+  if (st.day % 4 === 1 && st.day > 1 && !st.over){
+    const pool = PERKS.map(p=>p.id);
+    st.draftChoices = [];
+    while (st.draftChoices.length < 3){
+      const c = pick(pool);
+      if (!st.draftChoices.includes(c)) st.draftChoices.push(c);
+    }
+    st.draftDay = st.day;
+  }
+
+  /* 勝敗判定 */
+  const line = DIFFS[st.diff].line;
+  const rankNow = 1 + st.rivals.filter(r=>r.fame > st.fame).length;
+  if (st.money < 0){
+    st.over = true; st.won = false;
+    pushLog(st, "💸 資金が尽きて倒産… ゲームオーバー", "bad");
+  } else if (st.fame >= line && rankNow === 1){
+    st.over = true; st.won = true;
+    pushLog(st, "👑 世界ランキング1位！！ 「" + st.zooName + "」は世界一の動物園になった！", "good");
+  }
+  return { ok:true, report };
+}
+
+/* =========================================================
+   3Dシーン (Three.js)
+   ========================================================= */
+const ZOO3D = { ok:false, sprites:[], plotGroups:[], luxury:null, theta:0.7, phi:1.02, radius:30, tx:0, tz:0 };
+function emojiTexture(emoji, ring){
+  const key = emoji + "|" + (ring||"");
+  if (ZOO3D.texCache && ZOO3D.texCache[key]) return ZOO3D.texCache[key];
+  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const cx = cv.getContext("2d");
+  if (ring){
+    cx.beginPath(); cx.arc(64,64,58,0,Math.PI*2);
+    cx.fillStyle = ring; cx.fill();
+    cx.beginPath(); cx.arc(64,64,50,0,Math.PI*2);
+    cx.fillStyle = "rgba(255,255,255,.92)"; cx.fill();
+  }
+  cx.font = "84px serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+  cx.fillText(emoji, 64, 70);
+  const tex = new THREE.CanvasTexture(cv);
+  (ZOO3D.texCache = ZOO3D.texCache || {})[key] = tex;
+  return tex;
+}
+function plotPos(i){
+  const col = i % PLOT_COLS, row = Math.floor(i / PLOT_COLS);
+  return { x: (col - (PLOT_COLS-1)/2) * 7.4, z: (row - 1) * 7.4 };
+}
+function initThree(){
+  if (typeof THREE === "undefined"){ return; }
+  const wrap = $("#gl");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9fd8ef);
+  scene.fog = new THREE.Fog(0x9fd8ef, 55, 110);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
+  const renderer = new THREE.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  wrap.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const sun = new THREE.DirectionalLight(0xfff2d8, 0.85);
+  sun.position.set(18, 30, 12); scene.add(sun);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 70),
+    new THREE.MeshLambertMaterial({ color:0x77b255 }));
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.06; scene.add(ground);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(90, 3.4),
+    new THREE.MeshLambertMaterial({ color:0xd8c49a }));
+  path.rotation.x = -Math.PI/2; path.position.set(0, -0.03, 11.6); scene.add(path);
+
+  /* 入口ゲート */
+  const gate = new THREE.Group();
+  const postMat = new THREE.MeshLambertMaterial({ color:0x8a5a2b });
+  [-4.2, 4.2].forEach(x=>{
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.4, 0.7), postMat);
+    p.position.set(x, 2.2, 0); gate.add(p);
+  });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.8, 0.9),
+    new THREE.MeshLambertMaterial({ color:0xf2a81d }));
+  beam.position.y = 4.4; gate.add(beam);
+  gate.position.set(0, 0, 13.4); scene.add(gate);
+
+  ZOO3D.scene = scene; ZOO3D.camera = camera; ZOO3D.renderer = renderer;
+  ZOO3D.baseGroup = new THREE.Group(); scene.add(ZOO3D.baseGroup);
+  ZOO3D.ok = true;
+
+  function resize(){
+    const w = wrap.clientWidth || 300, h = wrap.clientHeight || 300;
+    renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize); resize();
+
+  /* カメラ操作：ドラッグ回転 / ピンチ・ホイールズーム / タップ選択 */
+  const el = renderer.domElement;
+  const pointers = new Map(); let pinchD = 0, moved = 0, downPos = null;
+  el.style.touchAction = "none";
+  el.addEventListener("pointerdown", e=>{
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    moved = 0; downPos = { x:e.clientX, y:e.clientY };
+    if (pointers.size===2){
+      const p = [...pointers.values()];
+      pinchD = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+    }
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e=>{
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (pointers.size===1){
+      ZOO3D.theta -= dx * 0.008;
+      ZOO3D.phi = clamp(ZOO3D.phi - dy * 0.005, 0.55, 1.35);
+    } else if (pointers.size===2){
+      const p = [...pointers.values()];
+      const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+      if (pinchD) ZOO3D.radius = clamp(ZOO3D.radius * (pinchD/d), 15, 52);
+      pinchD = d;
+    }
+  });
+  const upPointer = e=>{
+    const wasTap = pointers.size===1 && moved < 8 && downPos;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchD = 0;
+    if (wasTap) tapSelect(e);
+  };
+  el.addEventListener("pointerup", upPointer);
+  el.addEventListener("pointercancel", upPointer);
+  el.addEventListener("wheel", e=>{
+    e.preventDefault();
+    ZOO3D.radius = clamp(ZOO3D.radius + e.deltaY * 0.03, 15, 52);
+  }, { passive:false });
+
+  const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2();
+  function tapSelect(e){
+    const r = el.getBoundingClientRect();
+    mouse.x = ((e.clientX - r.left)/r.width)*2 - 1;
+    mouse.y = -((e.clientY - r.top)/r.height)*2 + 1;
+    ray.setFromCamera(mouse, camera);
+    const hits = ray.intersectObjects(ZOO3D.plotGroups, true);
+    if (hits.length){
+      let o = hits[0].object;
+      while (o && o.userData.plotIdx === undefined) o = o.parent;
+      if (o){ selectPlot(o.userData.plotIdx); return; }
+    }
+    selectPlot(-1);
+  }
+
+  const clock = new THREE.Clock();
+  (function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    camera.position.set(
+      ZOO3D.radius * Math.sin(ZOO3D.phi) * Math.sin(ZOO3D.theta),
+      ZOO3D.radius * Math.cos(ZOO3D.phi),
+      ZOO3D.radius * Math.sin(ZOO3D.phi) * Math.cos(ZOO3D.theta)
+    );
+    camera.lookAt(0, 0.5, 0);
+    for (const s of ZOO3D.sprites){
+      const u = s.userData;
+      s.position.x = u.hx + Math.sin(t*u.sp + u.ph) * u.wander;
+      s.position.z = u.hz + Math.cos(t*u.sp*0.8 + u.ph) * u.wander;
+      s.position.y = 1.05 + Math.abs(Math.sin(t*2.2 + u.ph)) * 0.22;
+    }
+    if (ZOO3D.wheel) ZOO3D.wheel.rotation.z = t * 0.25;
+    if (ZOO3D.waterMat) ZOO3D.waterMat.opacity = 0.55 + Math.sin(t*1.6)*0.12;
+    renderer.render(scene, camera);
+  })();
+}
+
+function decoForHab(hab, g, x, z){
+  const rndP = (m)=> (Math.random()-0.5)*m;
+  if (hab==="forest" || hab==="jungle"){
+    for (let i=0;i<3;i++){
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.2,1,6),
+        new THREE.MeshLambertMaterial({ color:0x7a4a21 }));
+      trunk.position.y = 0.5; tree.add(trunk);
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.2, 7),
+        new THREE.MeshLambertMaterial({ color: hab==="jungle" ? 0x1e7d46 : 0x2e8b3a }));
+      leaf.position.y = 2; tree.add(leaf);
+      tree.position.set(x + rndP(4.6), 0.3, z + rndP(4.6));
+      g.add(tree);
+    }
+  } else if (hab==="desert"){
+    const cactus = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.26,1.7,7),
+      new THREE.MeshLambertMaterial({ color:0x3f9e4d }));
+    cactus.position.set(x+1.8, 1.1, z-1.6); g.add(cactus);
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7),
+      new THREE.MeshLambertMaterial({ color:0xb09872 }));
+    rock.position.set(x-2, 0.6, z+1.8); g.add(rock);
+  } else if (hab==="snow"){
+    for (let i=0;i<2;i++){
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8),
+        new THREE.MeshLambertMaterial({ color:0xffffff }));
+      mound.scale.y = 0.55;
+      mound.position.set(x + rndP(4.4), 0.35, z + rndP(4.4)); g.add(mound);
+    }
+  } else if (hab==="water"){
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6),
+      new THREE.MeshLambertMaterial({ color:0x2f9fd8, transparent:true, opacity:0.6 }));
+    w.rotation.x = -Math.PI/2; w.position.set(x, 0.42, z); g.add(w);
+    ZOO3D.waterMat = w.material;
+  } else if (hab==="sav"){
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85),
+      new THREE.MeshLambertMaterial({ color:0xa08b62 }));
+    rock.position.set(x-1.9, 0.6, z-1.7); g.add(rock);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 7),
+      new THREE.MeshLambertMaterial({ color:0x86a83c }));
+    bush.position.set(x+2, 0.7, z+1.9); g.add(bush);
+  }
+}
+
+function buildPlotMesh(i, hab){
+  const g = new THREE.Group();
+  const { x, z } = plotPos(i);
+  g.userData.plotIdx = i;
+  const baseColor = hab ? HABITATS[hab].color : 0xc9bd9d;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.35, 6.4),
+    new THREE.MeshLambertMaterial({ color: baseColor }));
+  base.position.set(x, 0.17, z); base.userData.plotIdx = i;
+  g.add(base);
+  /* 柵 */
+  const fenceMat = new THREE.MeshLambertMaterial({ color: hab ? 0x8a5a2b : 0xa59372 });
+  const mkFence = (w, d, fx, fz)=>{
+    const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.75, d), fenceMat);
+    f.position.set(fx, 0.7, fz); f.userData.plotIdx = i; g.add(f);
+  };
+  mkFence(6.4, 0.14, x, z-3.2); mkFence(6.4, 0.14, x, z+3.2);
+  mkFence(0.14, 6.4, x-3.2, z); mkFence(0.14, 6.4, x+3.2, z);
+  if (hab) decoForHab(hab, g, x, z);
+  else {
+    const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture("🪧"), transparent:true }));
+    sign.scale.set(1.5, 1.5, 1); sign.position.set(x, 1.1, z); sign.userData.plotIdx = i;
+    g.add(sign);
+  }
+  return g;
+}
+
+function buildLuxury(stage){
+  const g = new THREE.Group();
+  if (stage >= 1){
+    /* 全国：噴水 */
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.5, 14),
+      new THREE.MeshLambertMaterial({ color:0xb9cdd6 }));
+    basin.position.set(-13.5, 0.25, 11.4); g.add(basin);
+    const wtr = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.56, 14),
+      new THREE.MeshLambertMaterial({ color:0x3fa7dd, transparent:true, opacity:0.75 }));
+    wtr.position.set(-13.5, 0.3, 11.4); g.add(wtr);
+    const jet = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.7, 8),
+      new THREE.MeshLambertMaterial({ color:0xbfe8ff, transparent:true, opacity:0.8 }));
+    jet.position.set(-13.5, 1.5, 11.4); g.add(jet);
+  }
+  if (stage >= 2){
+    /* 世界：観覧車 */
+    const wheel = new THREE.Group();
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.16, 8, 28),
+      new THREE.MeshLambertMaterial({ color:0xf2a81d }));
+    wheel.add(rim);
+    for (let i=0;i<6;i++){
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),
+        new THREE.MeshLambertMaterial({ color: [0xe2543e,0x3fa7dd,0x43c474,0xf2d13d,0xa04fd0,0xff8ab0][i] }));
+      const ang = i/6 * Math.PI*2;
+      cab.position.set(Math.cos(ang)*3.4, Math.sin(ang)*3.4, 0);
+      wheel.add(cab);
+    }
+    wheel.position.set(13.8, 4.6, -8.5);
+    g.add(wheel); ZOO3D.wheel = wheel;
+    const legMat = new THREE.MeshLambertMaterial({ color:0x777777 });
+    [-1.4, 1.4].forEach(dx=>{
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,4.8,6), legMat);
+      leg.position.set(13.8+dx, 2.2, -8.5); leg.rotation.z = dx>0 ? -0.28 : 0.28; g.add(leg);
+    });
+    /* 金の星 */
+    const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture("⭐"), transparent:true }));
+    star.scale.set(2.4,2.4,1); star.position.set(0, 8.6, 13.4); g.add(star);
+  }
+  return g;
+}
+
+let zooSig = "";
+function syncThree(){
+  if (!ZOO3D.ok || !S) return;
+  const sig = JSON.stringify([
+    S.plots.map(p=>p.hab), stageOf(S.fame),
+    S.animals.map(a=>[a.id, a.sp, a.plot, a.baby]),
+    UI.selPlot,
+  ]);
+  if (sig === zooSig) return;
+  zooSig = sig;
+  while (ZOO3D.baseGroup.children.length) ZOO3D.baseGroup.remove(ZOO3D.baseGroup.children[0]);
+  ZOO3D.plotGroups = []; ZOO3D.sprites = []; ZOO3D.wheel = null;
+  for (let i=0;i<PLOT_COUNT;i++){
+    const g = buildPlotMesh(i, S.plots[i].hab);
+    if (i === UI.selPlot){
+      const ring = new THREE.Mesh(new THREE.RingGeometry(3.5, 3.85, 28),
+        new THREE.MeshBasicMaterial({ color:0xf2a81d, side:THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI/2;
+      const p = plotPos(i); ring.position.set(p.x, 0.42, p.z);
+      g.add(ring);
+    }
+    ZOO3D.baseGroup.add(g); ZOO3D.plotGroups.push(g);
+  }
+  ZOO3D.baseGroup.add(buildLuxury(stageOf(S.fame)));
+  /* 動物スプライト */
+  const perPlot = {};
+  for (const a of S.animals){
+    const sp = SPECIES[a.sp];
+    const idx = (perPlot[a.plot] = (perPlot[a.plot]||0) + 1) - 1;
+    const p = plotPos(a.plot);
+    const ring = sp.r === 3 ? "#f7c948" : sp.r === 2 ? "#cfa6ec" : null;
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(sp.e, ring), transparent:true }));
+    const sc = a.baby ? 0.95 : 1.55;
+    spr.scale.set(sc, sc, 1);
+    const offA = (idx % 5) / 5 * Math.PI * 2, offR = idx === 0 ? 0 : 1.6;
+    spr.userData = {
+      hx: p.x + Math.cos(offA)*offR, hz: p.z + Math.sin(offA)*offR,
+      ph: Math.random()*6.28, sp: rnd(0.5, 0.9), wander: 0.55,
+    };
+    spr.position.set(spr.userData.hx, 1.05, spr.userData.hz);
+    ZOO3D.baseGroup.add(spr); ZOO3D.sprites.push(spr);
+    if (a.baby){
+      const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture("🍼"), transparent:true }));
+      b.scale.set(0.55, 0.55, 1);
+      b.userData = { hx: spr.userData.hx + 0.7, hz: spr.userData.hz, ph: spr.userData.ph, sp: spr.userData.sp, wander: 0.55 };
+      b.position.copy(spr.position);
+      ZOO3D.baseGroup.add(b); ZOO3D.sprites.push(b);
+    }
+  }
+}
+
+/* =========================================================
+   UI層
+   ========================================================= */
+function act(action){
+  if (!S) return;
+  if (NET.role === "guest"){
+    NET.seq++;
+    sendToHost({ t:"act", seq: NET.seq, action });
+    clog("→ 操作送信 seq=" + NET.seq + " " + action.k);
+    return;
+  }
+  const r = applyAction(S, action);
+  if (r && r.err) toast(r.err, "bad");
+  afterChange();
+}
+function afterChange(){
+  render();
+  if (NET.role === "host") broadcastSnapshot();
+  checkEndModals();
+}
+let endModalShown = false;
+function checkEndModals(){
+  if (!S) return;
+  if (S.draftChoices && !S.over) showDraftModal();
+  else hideModalIfDraft();
+  if (S.over && !endModalShown){
+    endModalShown = true;
+    if (S.won) saveBest(true); else saveBest(false);
+    setTimeout(()=> showEndModal(), 500);
+  }
+}
+
+/* ---------- ベスト記録（localStorage） ---------- */
+function loadBest(){
+  try { return JSON.parse(localStorage.getItem("yourtoppia_best") || "{}"); } catch(e){ return {}; }
+}
+function saveBest(won){
+  if (!S) return;
+  const b = loadBest();
+  b.maxFame = Math.max(b.maxFame || 0, S.fame);
+  if (won && (!b.fastestWin || S.day < b.fastestWin)) b.fastestWin = S.day;
+  try { localStorage.setItem("yourtoppia_best", JSON.stringify(b)); } catch(e){}
+  renderBest();
+}
+function renderBest(){
+  const b = loadBest();
+  const el = $("#bestRecord");
+  if (!el) return;
+  el.textContent = "🏅 ベスト記録： " +
+    (b.fastestWin ? "最速クリア " + b.fastestWin + "日" : "クリア未達成") +
+    " ／ 最高名声 " + (b.maxFame || 0);
+}
+
+/* ---------- 描画 ---------- */
+function render(){
+  if (!S) return;
+  const season = seasonOf(S), wth = WEATHERS[S.weather];
+  $("#hudDay").textContent = S.day + "日目";
+  $("#hudSeason").textContent = season.e + season.n + " " + wth.e + wth.n;
+  $("#hudMoney").textContent = S.money + " G";
+  $("#hudMoney").parentElement.style.color = S.money < 150 ? "var(--danger)" : "";
+  $("#hudFame").textContent = S.fame;
+  const rank = 1 + S.rivals.filter(r=>r.fame > S.fame).length;
+  $("#hudRank").textContent = STAGE_NAMES[stageOf(S.fame)] + " " + rank + "位";
+  $("#hudRp").textContent = S.rp + " pt";
+  document.title = "Yourtoppia｜" + S.zooName;
+
+  /* ランキング */
+  const line = DIFFS[S.diff].line;
+  const rows = [{ n: S.zooName + "（あなた）", e:"🏡", fame:S.fame, me:true }]
+    .concat(S.rivals.map(r=>({ n:r.n, e:r.e, fame:r.fame, me:false })))
+    .sort((a,b)=>b.fame-a.fame);
+  $("#goalNote").innerHTML =
+    "🎯 目標： 名声 <b>" + line + "</b> 以上＆ランキング1位で<b>世界一</b>！<br>" +
+    (S.fame >= line ? "ライン到達！ あとは1位を取るだけ！" :
+      "世界一ラインまで あと <b>" + (line - S.fame) + "</b>") +
+    "<br>現在： <b>" + STAGE_NAMES[stageOf(S.fame)] + "ランク</b>（600で全国、1800で世界へ昇格）";
+  $("#rankList").innerHTML = rows.map((r,i)=>{
+    const st = stageOf(r.fame);
+    return '<div class="rankRow' + (r.me?" me":"") + '">' +
+      '<div class="rTop"><span>' + (i+1) + "位 " + r.e + " " + escapeHtml(r.n) + '</span>' +
+      '<span class="stageBadge' + (st===2?" world":st===1?" nation":"") + '">' + STAGE_NAMES[st] + '</span></div>' +
+      '<div class="rFame">名声 ' + r.fame + ' / ' + line + '</div>' +
+      '<div class="bar"><i style="width:' + clamp(r.fame/line*100, 1, 100) + '%"></i></div></div>';
+  }).join("");
+  $("#zooStats").innerHTML =
+    "動物： " + S.animals.length + "匹（赤ちゃん " + S.animals.filter(a=>a.baby).length + "匹）<br>" +
+    "総魅力： " + totalAppeal(S) + " ／ 累計来園者： " + S.totalVisitors + "人<br>" +
+    "繁殖成功： " + S.babiesBorn + "回 ／ 獲得パーク： " + S.perks.length + "個<br>" +
+    "研究： " + (S.research.length ? S.research.map(id=>RESEARCH.find(r=>r.id===id).n).join("、") : "なし");
+
+  renderShop(); renderResearch(); renderLog(); renderPlotCard(); renderPlotMap();
+  syncThree();
+}
+function renderPlotMap(){
+  const el = $("#plotMap");
+  if (!el || !S) return;
+  el.innerHTML = S.plots.map((p, i)=>{
+    const n = animalsIn(S, i).length;
+    const label = p.hab ? HABITATS[p.hab].emoji + " " + n + "匹" : "🪧 空き地";
+    const sel = UI.selPlot === i;
+    return '<button type="button" data-plot="' + i + '" style="border:2px solid ' +
+      (sel ? "var(--accent2)" : "var(--line)") + ';background:var(--panel2);color:var(--ink);border-radius:.6rem;' +
+      'font-weight:800;font-size:.72rem;padding:.4rem .15rem;min-height:2.6rem">' +
+      (i+1) + ". " + label + '</button>';
+  }).join("");
+  el.querySelectorAll("[data-plot]").forEach(b=>{
+    b.addEventListener("click", ()=> selectPlot(+b.dataset.plot));
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function renderShop(){
+  const g = $("#shopGrid");
+  if (!S.shop.length){
+    g.innerHTML = '<p style="font-weight:700;color:var(--ink2)">本日の動物は売り切れです。入れ替えするか明日を待とう。</p>';
+  } else {
+    g.innerHTML = S.shop.map((spIdx, i)=>{
+      const sp = SPECIES[spIdx], hab = HABITATS[sp.h];
+      const afford = S.money >= sp.c;
+      return '<div class="card"><span class="rar r' + sp.r + '">' + RARITY[sp.r].star + " " + RARITY[sp.r].name + '</span>' +
+        '<div class="emoji">' + sp.e + '</div><div class="nm">' + sp.n + '</div>' +
+        '<div class="meta">' + hab.emoji + hab.name + '向き ／ 魅力 ' + sp.a + '<br>維持費 ' + sp.u + 'G/日</div>' +
+        '<button class="buyBtn' + (UI.placing===i ? " placing":"") + '" data-buy="' + i + '" ' + (afford?"":"disabled") + '>' +
+        (UI.placing===i ? "📍 入れる区画を選んで…" : "購入 " + sp.c + "G") + '</button></div>';
+    }).join("");
+  }
+  g.querySelectorAll("[data-buy]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const i = +b.dataset.buy;
+      UI.placing = (UI.placing === i) ? -1 : i;
+      toast(UI.placing >= 0 ? "入れたい区画をタップ（3Dでも一覧でもOK）" : "配置をキャンセルしました");
+      renderShop(); renderPlotCard();
+    });
+  });
+  $("#btnReroll").disabled = S.money < REROLL_COST;
+}
+function renderResearch(){
+  $("#resGrid").innerHTML = RESEARCH.map(r=>{
+    const done = S.research.includes(r.id);
+    return '<div class="resCard' + (done?" done":"") + '"><div class="nm">' + r.n + '</div>' +
+      '<div class="ds">' + r.d + '</div>' +
+      (done ? '<span class="stageBadge nation">研究済み ✓</span>'
+            : '<button class="miniBtn go" data-res="' + r.id + '" ' + (S.rp>=r.cost?"":"disabled") + '>研究する（' + r.cost + 'pt）</button>') +
+      '</div>';
+  }).join("");
+  $("#resGrid").querySelectorAll("[data-res]").forEach(b=>{
+    b.addEventListener("click", ()=> act({ k:"research", id: b.dataset.res }));
+  });
+}
+function renderLog(){
+  const rc = $("#reportCard");
+  if (S.lastReport){
+    const r = S.lastReport;
+    rc.style.display = "block";
+    rc.innerHTML = "📊 <b>" + r.day + "日目のレポート</b>（" + r.season + "・" + WEATHERS[r.weather].n + "）<br>" +
+      "来園者 " + r.visitors + "人 ／ 収入 +" + r.income + "G ／ 維持費 -" + r.upkeep + "G ／ <b>" +
+      (r.profit>=0 ? "+" : "") + r.profit + "G</b><br>名声 +" + r.fameGain + " ／ 研究pt +" + r.rpGain +
+      " ／ 総魅力 " + r.appeal + (r.event ? "<br>🎲 " + r.event : "") + (r.born ? "<br>🐣 赤ちゃん " + r.born + "匹誕生！" : "");
+  }
+  $("#logList").innerHTML = S.log.map(l =>
+    '<div><span class="d">' + l.day + '日目</span> <span class="' + l.cls + '">' + escapeHtml(l.msg) + '</span></div>'
+  ).join("");
+}
+
+/* ---------- 区画カード ---------- */
+function selectPlot(i){
+  UI.selPlot = i;
+  if (i >= 0 && UI.placing >= 0 && S){
+    const r = (NET.role === "guest") ? null : null;
+    act({ k:"buy", shop: UI.placing, plot: i });
+    UI.placing = -1;
+  }
+  render();
+}
+function renderPlotCard(){
+  const card = $("#plotCard");
+  const i = UI.selPlot;
+  if (!S || i < 0){ card.style.display = "none"; return; }
+  const p = S.plots[i], mates = animalsIn(S, i);
+  let html = '<h4>📍 区画' + (i+1) + (p.hab ? " ― " + HABITATS[p.hab].emoji + " " + HABITATS[p.hab].name : " ― 空き地") + '</h4>';
+  if (!p.hab){
+    html += '<div class="sub">生息地を選んで飼育スペースを作ろう（建設費 ' + BUILD_COST + 'G）</div><div class="habBtns">' +
+      Object.keys(HABITATS).map(h=>'<button class="habBtn" data-build="' + h + '">' + HABITATS[h].emoji + " " + HABITATS[h].name + '</button>').join("") + '</div>';
+  } else {
+    html += '<div class="sub">定員 ' + mates.length + " / " + capacity(S) + "匹 ／ 維持費 " + PLOT_UPKEEP + "G/日" +
+      (UI.placing>=0 ? '<br><b style="color:var(--accent2)">👉 ここに入れるにはこのカードの「ここに入れる」を押してね</b>' : "") + '</div>';
+    if (UI.placing >= 0){
+      html += '<div class="rowBtns"><button class="miniBtn go" id="pcPlace">✅ ここに入れる</button></div>';
+    }
+    if (!mates.length) html += '<p class="sub" style="margin-top:.4rem">まだ動物がいません。ショップで買って入れよう。</p>';
+    html += mates.map(a=>{
+      const sp = SPECIES[a.sp];
+      const sick = a.health < 40;
+      return '<div class="animalRow"><span class="ae">' + sp.e + '</span><div class="ai">' +
+        '<span class="an">' + sp.n + (a.baby ? " 👶" : "") + '</span> <span class="sub">' + RARITY[sp.r].star +
+        (p.hab===sp.h ? " 相性◎" : " 生息地ちがい") + (sick ? ' <b style="color:var(--danger)">病気🤒</b>' : "") + '</span><br>' +
+        '<span class="sub">魅力 ' + animalAppeal(S, a) + '</span>' +
+        '<div class="meter happy"><i style="width:' + a.happy + '%"></i></div>' +
+        '<div class="meter hp"><i style="width:' + a.health + '%"></i></div>' +
+        '<span class="sub">幸福 ' + Math.round(a.happy) + " ／ 健康 " + Math.round(a.health) + '</span></div>' +
+        '<div style="display:flex;flex-direction:column;gap:.3rem">' +
+        (a.health < 70 ? '<button class="miniBtn" data-heal="' + a.id + '">🏥治療 ' + HEAL_COST + 'G</button>' : "") +
+        '<button class="miniBtn warn" data-sell="' + a.id + '">放出</button></div></div>';
+    }).join("");
+  }
+  html += '<div class="rowBtns"><button class="miniBtn" id="pcClose">✖ 閉じる</button></div>';
+  card.innerHTML = html;
+  card.style.display = "block";
+  card.querySelectorAll("[data-build]").forEach(b=>{
+    b.addEventListener("click", ()=> act({ k:"build", plot: i, hab: b.dataset.build }));
+  });
+  card.querySelectorAll("[data-heal]").forEach(b=>{
+    b.addEventListener("click", ()=> act({ k:"heal", id: b.dataset.heal }));
+  });
+  card.querySelectorAll("[data-sell]").forEach(b=>{
+    b.addEventListener("click", ()=> act({ k:"sell", id: b.dataset.sell }));
+  });
+  const pc = card.querySelector("#pcPlace");
+  if (pc) pc.addEventListener("click", ()=>{ act({ k:"buy", shop: UI.placing, plot: i }); UI.placing = -1; render(); });
+  card.querySelector("#pcClose").addEventListener("click", ()=>{ UI.selPlot = -1; render(); });
+}
+
+/* ---------- モーダル ---------- */
+function showModal(html){ $("#modalBox").innerHTML = html; $("#modalWrap").classList.add("show"); }
+function hideModal(){ $("#modalWrap").classList.remove("show"); }
+function hideModalIfDraft(){
+  if (S && S.draftChoices) return;
+  if ($("#modalBox").dataset.kind === "draft") hideModal();
+}
+function showDraftModal(){
+  if ($("#modalWrap").classList.contains("show") && $("#modalBox").dataset.kind === "draft") return;
+  if (S.over) return;
+  $("#modalBox").dataset.kind = "draft";
+  showModal("<h2>🎁 パーク 3択ドラフト</h2><p>数日ごとのボーナス！ 好きなものを1つ選んでね（効果は永続）。</p>" +
+    '<div class="draftGrid">' + S.draftChoices.map(id=>{
+      const p = PERKS.find(x=>x.id===id);
+      return '<button class="draftCard" data-draft="' + id + '"><span class="nm">' + p.n + '</span><div class="ds">' + p.d + '</div></button>';
+    }).join("") + "</div>");
+  $("#modalBox").querySelectorAll("[data-draft]").forEach(b=>{
+    b.addEventListener("click", ()=>{ hideModal(); act({ k:"draft", id: b.dataset.draft }); });
+  });
+}
+function showEndModal(){
+  $("#modalBox").dataset.kind = "end";
+  const b = loadBest();
+  if (S.won){
+    showModal("<h2>👑 世界一達成！！</h2>" +
+      "<p>「" + escapeHtml(S.zooName) + "」が <b>" + S.day + "日目</b> に世界ランキング1位になりました！🎉</p>" +
+      "<p>最終名声： <b>" + S.fame + "</b> ／ 累計来園者： " + S.totalVisitors + "人 ／ 動物： " + S.animals.length + "匹</p>" +
+      "<p>🏅 ベスト記録： " + (b.fastestWin ? "最速クリア " + b.fastestWin + "日" : "-") + " ／ 最高名声 " + (b.maxFame||0) + "</p>" +
+      '<button class="bigBtn green" onclick="location.reload()">🔁 タイトルに戻る</button>');
+  } else {
+    showModal("<h2>💸 倒産…ゲームオーバー</h2>" +
+      "<p>" + S.day + "日目、資金が尽きてしまいました。</p>" +
+      "<p>到達名声： <b>" + S.fame + "</b>（" + STAGE_NAMES[stageOf(S.fame)] + "ランク）／ 累計来園者： " + S.totalVisitors + "人</p>" +
+      "<p>コツ： 維持費の高い動物を増やしすぎない、幸福度を上げて魅力を伸ばす、研究の節約経営が効きます。</p>" +
+      '<button class="bigBtn green" onclick="location.reload()">🔁 タイトルに戻る</button>');
+  }
+}
+function showHelp(){
+  $("#modalBox").dataset.kind = "help";
+  showModal("<h2>📖 ルール説明</h2>" +
+    "<p><b>目的：</b> ライバル3園より先に「世界一ライン」（難易度で変動）を超え、名声ランキング1位になること。資金がマイナスになると倒産でゲームオーバー。</p>" +
+    "<p><b>1日の流れ：</b> 区画を作る（150G）→ ショップで動物を買う → 区画に入れる → 「次の日へ」で精算（来園収入 − 維持費、名声アップ）。ショップは毎日入れ替わります。</p>" +
+    "<p><b>魅力と相性：</b> 来園者と名声は総魅力で決まります。①生息地が合う区画に入れる ②同じ種類を2匹以上（なかよし+繁殖） ③1区画に3種以上（多様性） ④同じ生息地の区画を隣り合わせ（隣接）でボーナスが付きます。</p>" +
+    "<p><b>幸福度・健康：</b> 幸福度が高いほど魅力アップ。生息地ちがい・過密・苦手な天気で下がります。健康が40未満は「病気」で魅力半減、治療は40G。</p>" +
+    "<p><b>繁殖：</b> 同じ種類の大人2匹以上＆幸福度70以上で、毎晩赤ちゃんが生まれるチャンス。赤ちゃんは4日で大人になります。</p>" +
+    "<p><b>研究とパーク：</b> 研究ポイントは毎日獲得（名声が高いほど多い）。4日ごとにパーク3択ドラフトがあります。</p>" +
+    "<p><b>季節と天気：</b> 10日ごとに季節が変わり、来園者数と動物の気分に影響します。</p>" +
+    "<p><b>オンライン協力：</b> ホストが4文字コードを発行し、ゲストが参加。1つの園を2人で共同経営します（ホストの画面が正となり、両画面に同期）。</p>" +
+    "<p><b>3D操作：</b> ドラッグで回転、ピンチ／ホイールでズーム、区画タップで詳細表示。</p>" +
+    '<button class="bigBtn green" id="helpClose">閉じる</button>');
+  $("#helpClose").addEventListener("click", hideModal);
+}
+
+/* =========================================================
+   オンライン協力 (PeerJS / ホスト権威型)
+   ========================================================= */
+const NET = { role:"solo", peer:null, conn:null, seq:0, lastSeqFromGuest:0, code:"", lastSnapAt:0, started:false };
+const ICE_CONFIG = { iceServers: [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "turn:openrelay.metered.ca:80",  username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+]};
+function clog(msg){
+  const el = $("#commLog");
+  const line = document.createElement("div");
+  line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+  el.appendChild(line);
+  while (el.children.length > 60) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+  console.log("[NET]", msg);
+}
+function netStatus(txt){ $("#netStatus").textContent = txt; }
+function makeCode(){
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let c = ""; for (let i=0;i<4;i++) c += chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+function snapshot(){ return JSON.parse(JSON.stringify(S)); }
+function broadcastSnapshot(){
+  if (NET.role !== "host" || !NET.conn || !NET.conn.open || !S) return;
+  try { NET.conn.send({ t:"snap", snap: snapshot() }); NET.lastSnapAt = Date.now(); } catch(e){ clog("送信エラー: " + e.message); }
+}
+function sendToHost(obj){
+  if (NET.conn && NET.conn.open){ try { NET.conn.send(obj); } catch(e){ clog("送信エラー: " + e.message); } }
+  else clog("⚠ 未接続のため送信できませんでした");
+}
+function wireConn(conn, isHost){
+  NET.conn = conn;
+  conn.on("open", ()=>{
+    clog("接続が開きました");
+    conn.send({ t:"hello", ver: APP_VER, role: isHost ? "host" : "guest" });
+    if (isHost){ netStatus("📡 協力プレイ中（ホスト）― 相手が接続しました"); broadcastSnapshot(); }
+    else { netStatus("📡 協力プレイ中（ゲスト）― 接続しました"); sendToHost({ t:"resync" }); }
+  });
+  conn.on("data", (data)=>{
+    if (!data || !data.t) return;
+    if (data.t === "hello"){
+      clog("相手のバージョン: " + data.ver);
+      if (data.ver !== APP_VER){
+        toast("⚠ バージョンが違います（自分 " + APP_VER + " / 相手 " + data.ver + "）。両方とも最新版を開き直してください", "bad");
+        clog("⚠ バージョン不一致！ 両方リロードしてください");
+      }
+      return;
+    }
+    if (isHost){
+      if (data.t === "act"){
+        if (data.seq <= NET.lastSeqFromGuest){ clog("重複seqを破棄: " + data.seq); return; }
+        NET.lastSeqFromGuest = data.seq;
+        if (!S) return;
+        const r = applyAction(S, data.action);
+        clog("← ゲスト操作 seq=" + data.seq + " " + data.action.k + (r && r.err ? " (失敗: " + r.err + ")" : ""));
+        if (r && r.err) { try { conn.send({ t:"toast", msg: r.err, bad:true }); } catch(e){} }
+        afterChange();
+      }
+      if (data.t === "resync"){ clog("← 再送リクエスト"); broadcastSnapshot(); }
+    } else {
+      if (data.t === "snap"){
+        const first = !S;
+        S = data.snap;
+        NET.lastSnapAt = Date.now();
+        if (first){ startGameUI(); toast("🤝 共同経営スタート！ ホストの園に合流しました"); }
+        endModalShown = !!S.over && endModalShown;
+        render(); checkEndModals();
+      }
+      if (data.t === "toast"){ toast(data.msg, data.bad ? "bad" : ""); }
+    }
+  });
+  conn.on("iceStateChanged", (st)=>{
+    clog("ICE状態: " + st);
+    if (st === "disconnected") clog("⚠ 一時的な揺らぎです（切断扱いにはしません）");
+  });
+  conn.on("close", ()=>{
+    clog("接続が閉じました");
+    netStatus("⚠ 相手との接続が切れました");
+    toast("⚠ 相手との接続が切れました", "bad");
+  });
+  conn.on("error", (err)=>{ clog("接続エラー: " + (err && err.type ? err.type : err)); });
+}
+function startHost(){
+  if (typeof Peer === "undefined"){ $("#netMsg").textContent = "通信ライブラリの読み込みに失敗しました。ネット接続を確認してください。"; return; }
+  NET.role = "host"; NET.code = makeCode();
+  $("#netMsg").textContent = "部屋を作成中…";
+  const peer = new Peer(PEER_PREFIX + NET.code, { config: ICE_CONFIG, debug: 0 });
+  NET.peer = peer;
+  peer.on("open", ()=>{
+    $("#netMsg").textContent = "";
+    $("#titleScreen").style.display = "none";
+    $("#onlineBar").classList.add("show");
+    $("#netCodeWrap").style.display = "";
+    $("#netCode").textContent = NET.code;
+    netStatus("📡 ホスト待機中 ― コードを相手に伝えてね（園は先に始められます）");
+    clog("ホスト開始 / ルームコード: " + NET.code);
+    S = newState(UI.diff, $("#zooNameIn").value.trim());
+    NET.started = true;
+    startGameUI(); render();
+    toast("🏠 部屋を作成！ コード: " + NET.code, "gold");
+  });
+  peer.on("connection", (conn)=>{ clog("ゲストが接続してきました"); wireConn(conn, true); });
+  peer.on("error", (err)=>{
+    clog("Peerエラー: " + (err && err.type));
+    if (err && err.type === "unavailable-id"){ NET.code = makeCode(); toast("コードが重複しました。もう一度お試しください", "bad"); }
+    $("#netMsg").textContent = "接続エラー: " + (err && err.type ? err.type : err);
+  });
+}
+function startGuest(code){
+  if (typeof Peer === "undefined"){ $("#netMsg").textContent = "通信ライブラリの読み込みに失敗しました。"; return; }
+  code = (code || "").trim().toUpperCase();
+  if (code.length !== 4){ $("#netMsg").textContent = "4文字のコードを入力してください。"; return; }
+  NET.role = "guest"; NET.code = code;
+  $("#netMsg").textContent = "接続中…（数秒かかります）";
+  const peer = new Peer({ config: ICE_CONFIG, debug: 0 });
+  NET.peer = peer;
+  peer.on("open", ()=>{
+    clog("ゲストとして接続開始 → " + code);
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    wireConn(conn, false);
+    $("#titleScreen").style.display = "none";
+    $("#onlineBar").classList.add("show");
+    $("#netCodeWrap").style.display = "";
+    $("#netCode").textContent = code;
+    netStatus("📡 接続中… ホストの園データを受信待ち");
+    setTimeout(()=>{
+      if (!S) toast("接続に時間がかかっています。ホストが部屋を開いているか確認してね", "bad");
+    }, 9000);
+  });
+  peer.on("error", (err)=>{
+    clog("Peerエラー: " + (err && err.type));
+    if (err && err.type === "peer-unavailable"){
+      $("#titleScreen").style.display = "";
+      $("#netMsg").textContent = "部屋が見つかりません。コードとホストの状態を確認してください。";
+    }
+  });
+}
+/* ホストのハートビート再送（取りこぼし対策） */
+setInterval(()=>{
+  if (NET.role === "host" && NET.conn && NET.conn.open && S) broadcastSnapshot();
+  if (NET.role === "guest" && S && Date.now() - NET.lastSnapAt > 9000){
+    clog("スナップショット途絶 → 再送リクエスト");
+    sendToHost({ t:"resync" });
+  }
+}, 4000);
+
+/* =========================================================
+   初期化
+   ========================================================= */
+function startGameUI(){
+  $("#titleScreen").style.display = "none";
+  initThreeOnce();
+}
+let threeInited = false;
+function initThreeOnce(){ if (!threeInited){ threeInited = true; initThree(); } }
+
+document.querySelectorAll(".diffBtn").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".diffBtn").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); UI.diff = b.dataset.diff;
+  });
+});
+document.querySelectorAll(".tabBtn").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".tabBtn").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll(".tabPage").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    $("#tab-" + b.dataset.tab).classList.add("on");
+    UI.tab = b.dataset.tab;
+  });
+});
+$("#btnSolo").addEventListener("click", ()=>{
+  NET.role = "solo";
+  S = newState(UI.diff, $("#zooNameIn").value.trim());
+  startGameUI(); render();
+  toast("🎉 開園！ まずは区画をタップして飼育スペースを作ろう");
+});
+$("#btnHost").addEventListener("click", startHost);
+$("#btnJoin").addEventListener("click", ()=> startGuest($("#joinCodeIn").value));
+$("#btnHelp").addEventListener("click", showHelp);
+$("#btnReroll").addEventListener("click", ()=> act({ k:"reroll" }));
+let endDayLock = false;
+$("#btnNextDay").addEventListener("click", ()=>{
+  if (!S || endDayLock) return;
+  endDayLock = true; $("#btnNextDay").disabled = true;
+  act({ k:"endday" });
+  setTimeout(()=>{ endDayLock = false; $("#btnNextDay").disabled = false; }, 900);
+});
+$("#rankToggle").addEventListener("click", ()=> $("#rankPanel").classList.toggle("open"));
+$("#btnResync").addEventListener("click", ()=>{
+  if (NET.role === "host"){ broadcastSnapshot(); clog("手動で状態を再送しました"); toast("🔄 状態を再送しました"); }
+  else if (NET.role === "guest"){ sendToHost({ t:"resync" }); clog("再送をリクエストしました"); toast("🔄 再送をリクエストしました"); }
+  else toast("ソロプレイ中です");
+});
+$("#btnCommLog").addEventListener("click", ()=> $("#commLog").classList.toggle("show"));
+$("#btnLeaveNet").addEventListener("click", ()=> location.reload());
+$("#modalWrap").addEventListener("click", (e)=>{ if (e.target === $("#modalWrap") && $("#modalBox").dataset.kind === "help") hideModal(); });
+renderBest();
+</script>
+</body>
+</html>

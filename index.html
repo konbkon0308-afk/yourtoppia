@@ -399,7 +399,7 @@
   <body>
     <header>
       <div class="logo">🦁 Yourtoppia <small>ユアトピア</small></div>
-      <span class="verchip">バージョン 8</span>
+      <span class="verchip">バージョン 9</span>
       <button class="headBtn" id="btnHelpTop" type="button" title="あそびかた・ルール説明を開きます">❓ あそびかた</button>
       <button class="headBtn" id="btnHome" type="button" title="タイトル画面に戻ります（確認が出ます）">🏠 タイトル</button>
       <div class="hud">
@@ -508,6 +508,7 @@
             <b>園路を引く → 柵で囲う → 門を付ける → 床材を塗る → 動物を放す → 設備を置く</b>。
             柵で囲まれた場所が自動で「区画」になります。区画は園路に面していると来園者から見えます。
           </p>
+          <div id="landBox" style="margin-bottom:.55rem"></div>
           <div class="toolGrid" id="toolGrid"></div>
           <div id="toolInfo"></div>
           <div id="floorPalWrap" style="display:none">
@@ -564,7 +565,7 @@
     <div id="titleScreen">
       <div class="titleInner">
         <div class="gameTitle"><span class="gtEmoji">🦁</span> <span class="gtText">Yourtoppia</span></div>
-        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 8</span></p>
+        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 9</span></p>
 
         <div class="titleCard">
           <h3>🎯 あそびかた（かんたん）</h3>
@@ -606,7 +607,7 @@
 <script>
 "use strict";
 /* =========================================================
-   Yourtoppia バージョン 8
+   Yourtoppia バージョン 9
    自由建築の経営シミュ： グリッド建築＋区画自動検出＋設備・満足度
    ローグライク動物園経営： ソロ / PeerJS協力（ホスト権威型）
    v4追加： 来園者モード（お散歩モード）― アバターで園内を歩行、
@@ -634,8 +635,14 @@
    水辺の波紋を強化。待機モーション追加（瞬き・首かしげ・耳ぴく・しっぽ振り・
    時々ぴょん/身震い）、赤ちゃんは頭大きめ＆一回り小さく。ラッコの仰向け＋
    貝コツコツは維持・強化。ゲームシステム・数値・協力・セーブ仕様は変更なし。
+   v9追加： 土地拡張システム。建築メニューからお金で土地を買って
+   マップを段階拡張（24×18 → 30×22／800G → 36×26／2000G → 42×30／4500G・最大）。
+   拡張は右＆下方向で既存の建築・区画・動物の座標は保持。マップサイズは
+   状態（セーブ／協力スナップショット）に含まれ、旧セーブ（24×18）も
+   そのまま読み込んで拡張を購入可能。3Dの地面・グリッド・カメラ範囲・
+   入口まわり・来園者の歩行範囲も新サイズに追随。それ以外の数値・ルールは不変。
    ========================================================= */
-const APP_VER = "8";
+const APP_VER = "9";
 const PEER_PREFIX = "yourtoppia-v6-";
 
 /* ---------- データ ---------- */
@@ -751,7 +758,60 @@ const RIVAL_DEFS = [
   { n:"もふもふパラダイス", e:"🐰", fame:250 },
 ];
 /* ---------- 建築グリッド（v3） ---------- */
-const GW = 24, GH = 18, NCELL = GW * GH, CELL = 1.6;
+let GW = 24, GH = 18, NCELL = GW * GH;
+const CELL = 1.6;
+/* ---------- 土地拡張（v9）： お金でマップを段階的に広げる（右＆下方向） ---------- */
+const MAP_STAGES = [
+  { w:24, h:18, cost:0 },
+  { w:30, h:22, cost:800 },
+  { w:36, h:26, cost:2000 },
+  { w:42, h:30, cost:4500 },
+];
+function setMapSize(w, h){ GW = w; GH = h; NCELL = w * h; }
+/* 状態の拡張段階（旧セーブ＝mapStage無しはグリッド長から推定、それも無ければ初期サイズ） */
+function stageOfState(st){
+  if (st && typeof st.mapStage === "number") return clamp(Math.floor(st.mapStage), 0, MAP_STAGES.length - 1);
+  if (st && st.grid){
+    for (let i = MAP_STAGES.length - 1; i >= 0; i--)
+      if (st.grid.length === MAP_STAGES[i].w * MAP_STAGES[i].h) return i;
+  }
+  return 0;
+}
+/* 状態に合わせてグローバルのマップサイズを同期（サイズが変わったら3D側も追随） */
+let uiMapW = 24, uiMapH = 18;   /* 表示側（3D地面・2Dエディタ）が現在反映しているサイズ */
+function syncMapSizeFromState(st){
+  if (!st) return;
+  const s = MAP_STAGES[stageOfState(st)];
+  if (s.w !== GW || s.h !== GH) setMapSize(s.w, s.h);
+  if (s.w !== uiMapW || s.h !== uiMapH){
+    uiMapW = s.w; uiMapH = s.h;
+    onMapResized();
+  }
+}
+/* マップサイズ変更時の後処理： 3D地面の作り直し・描画キャッシュ無効化・散歩位置の付け直し */
+function onMapResized(){
+  gridEdSig = "";
+  zooSig = "";
+  if (typeof ZOO3D !== "undefined"){
+    ZOO3D.visCount = -1;   /* 来園者を新しい園路で出し直す */
+    if (ZOO3D.ok) rebuildGround3D();
+  }
+  if (typeof WALK !== "undefined" && WALK.on && S){
+    let best = -1, bestScore = -1e9;
+    for (let i = 0; i < NCELL; i++){
+      if (cellT(S.grid[i]) !== CT.PATH) continue;
+      const y = Math.floor(i / GW), x = i % GW;
+      const score = y * 100 - Math.abs(x - (GW - 1) / 2);
+      if (score > bestScore){ bestScore = score; best = i; }
+    }
+    if (best >= 0){
+      const p = cellPos(best);
+      WALK.x = p.x; WALK.z = p.z;
+      if (WALK.avatar) WALK.avatar.position.set(WALK.x, 0, WALK.z);
+    }
+  }
+  if (typeof renderGridEd === "function" && S && UI && UI.tab === "build") renderGridEd();
+}
 /* セルコード = 種類 + 床*10 + 設備*100 ／ 種類: 0空 1園路 2柵 3門 4設備 */
 const CT = { EMPTY:0, PATH:1, FENCE:2, GATE:3, FAC:4 };
 const cellT = (c)=> c % 10;
@@ -822,11 +882,13 @@ const WALK = {
 };
 
 function newState(diffKey, zooName){
+  /* 新規ゲームは必ず初期サイズ（24×18）から。前の園で拡張していても引き継がない */
+  setMapSize(MAP_STAGES[0].w, MAP_STAGES[0].h);
   const d = DIFFS[diffKey];
   const st = {
     ver: APP_VER, diff: diffKey, zooName: zooName || "ゆあとぴあ動物園",
     day: 1, money: d.money, fame: 0, rp: 1,
-    weather: "sun", grid: starterGrid(), grev: 1, animals: [], shop: [],
+    weather: "sun", grid: starterGrid(), grev: 1, mapStage: 0, animals: [], shop: [],
     research: [], perks: [], draftChoices: null, draftDay: 0,
     rivals: RIVAL_DEFS.map(r=>({ n:r.n, e:r.e, fame:r.fame, overtakeMsgAt:0 })),
     log: [], lastReport: null, over: false, won: false, rivalWarned: false,
@@ -1055,7 +1117,30 @@ function applyCellTool(st, tool, param, cur){
 /* ---------- アクション（ソロ/ホスト共通で適用） ---------- */
 function applyAction(st, a){
   if (st.over) return { err:"ゲームは終了しています" };
+  /* この状態のマップサイズにグローバルを合わせてから処理する（協力時のサイズずれ防止） */
+  { const ms = MAP_STAGES[stageOfState(st)]; if (ms.w !== GW || ms.h !== GH) setMapSize(ms.w, ms.h); }
   switch(a.k){
+    case "expand": {
+      /* 土地拡張（v9）： 右と下に広げる。既存セルの座標（x,y）はそのまま保持し、動物のセルも付け替える */
+      const cur = stageOfState(st);
+      if (cur >= MAP_STAGES.length - 1) return { err:"土地は最大まで拡張済みです" };
+      const cs = MAP_STAGES[cur], ns = MAP_STAGES[cur + 1];
+      if (st.money < ns.cost) return { err:"資金が足りません（土地拡張には " + ns.cost + "G 必要です）" };
+      if (!st.grid || st.grid.length !== cs.w * cs.h) return { err:"マップデータが不正です" };
+      st.money -= ns.cost;
+      const ng = new Array(ns.w * ns.h).fill(0);
+      for (let y = 0; y < cs.h; y++) for (let x = 0; x < cs.w; x++) ng[y * ns.w + x] = st.grid[y * cs.w + x];
+      st.grid = ng;
+      for (const an of st.animals){
+        const ax = an.cell % cs.w, ay = Math.floor(an.cell / cs.w);
+        an.cell = ay * ns.w + ax;
+      }
+      st.mapStage = cur + 1;
+      st.grev++;
+      setMapSize(ns.w, ns.h);
+      pushLog(st, "🗺️ 土地を拡張した！ マップが " + ns.w + "×" + ns.h + " マスになった（-" + ns.cost + "G）", "good");
+      return { ok:true };
+    }
     case "cells": {
       /* 建築： list=[[x,y],...] に tool を適用。1マスごとにコスト判定 */
       const list = Array.isArray(a.list) ? a.list.slice(0, 120) : [];
@@ -2313,14 +2398,17 @@ function initThree(){
   hitPlane.rotation.x = -Math.PI/2; hitPlane.position.y = 0.02;
   scene.add(hitPlane);
   ZOO3D.hitPlane = hitPlane;
-  /* 街灯（入口ストリート沿い） */
+  ZOO3D.slab = slab; ZOO3D.gplane = gplane;
+  /* 街灯（入口ストリート沿い： 入口＝マップ下辺の外側に追随 v9） */
   const lampGlow = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
+  ZOO3D.lamps = [];
   [-13.5, -5, 5, 13.5].forEach(x=>{
     const lamp = new THREE.Group();
     lamp.add(part(GEO.cyl, M(0x4a4a48), 0.09, 2.3, 0.09, 0, 1.15, 0));
     const bulb = new THREE.Mesh(GEO.sph, lampGlow);
     bulb.scale.set(0.42, 0.42, 0.42); bulb.position.y = 2.42; lamp.add(bulb);
-    lamp.position.set(x, 0, 16.6); scene.add(lamp);
+    lamp.position.set(x, 0, GH * CELL / 2 + 2.2); scene.add(lamp);
+    ZOO3D.lamps.push(lamp);
   });
 
   /* 入口ゲート＋看板 */
@@ -2339,7 +2427,8 @@ function initThree(){
     new THREE.MeshLambertMaterial({ map: gateSignTexture() }));
   sign.position.set(0, 3.55, 0.5); gate.add(sign);
   const signB = sign.clone(); signB.rotation.y = Math.PI; signB.position.z = -0.5; gate.add(signB);
-  gate.position.set(0, 0, 16.4); scene.add(gate);
+  gate.position.set(0, 0, GH * CELL / 2 + 2.0); scene.add(gate);
+  ZOO3D.gateGroup = gate;
 
   /* 水面マテリアル（池で共有） */
   ZOO3D.waterMat = new THREE.MeshLambertMaterial({ color:0x2f9fd8, transparent:true, opacity:0.62 });
@@ -2390,7 +2479,7 @@ function initThree(){
       const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
       if (pinchD){
         if (WALK.on) WALK.camDist = clamp(WALK.camDist * (pinchD/d), 2.2, 8.5);
-        else ZOO3D.radius = clamp(ZOO3D.radius * (pinchD/d), 16, 64);
+        else ZOO3D.radius = clamp(ZOO3D.radius * (pinchD/d), 16, maxCamRadius());
       }
       pinchD = d;
     }
@@ -2408,7 +2497,7 @@ function initThree(){
   el.addEventListener("wheel", e=>{
     e.preventDefault();
     if (WALK.on) WALK.camDist = clamp(WALK.camDist + e.deltaY * 0.008, 2.2, 8.5);
-    else ZOO3D.radius = clamp(ZOO3D.radius + e.deltaY * 0.03, 16, 64);
+    else ZOO3D.radius = clamp(ZOO3D.radius + e.deltaY * 0.03, 16, maxCamRadius());
   }, { passive:false });
 
   const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2();
@@ -2565,12 +2654,43 @@ function initThree(){
   })();
 }
 
+/* 経営カメラの最大ズームアウト（マップが広がったら全体を見渡せるよう追随 v9） */
+function maxCamRadius(){ return Math.max(64, Math.ceil(Math.max(GW * CELL, GH * CELL) * 1.15)); }
+/* 土地拡張時： 地面・グリッド・タップ判定・入口まわり・影範囲を新しいマップサイズに作り直す（v9） */
+function rebuildGround3D(){
+  if (!ZOO3D.ok || !ZOO3D.scene) return;
+  const cv = ZOO3D.groundCanvas;
+  if (cv){ cv.width = GW * 32; cv.height = GH * 32; }
+  if (ZOO3D.slab){
+    ZOO3D.slab.geometry.dispose();
+    ZOO3D.slab.geometry = new THREE.BoxGeometry(GW * CELL + 0.7, 0.24, GH * CELL + 0.7);
+  }
+  if (ZOO3D.gplane){
+    ZOO3D.gplane.geometry.dispose();
+    ZOO3D.gplane.geometry = new THREE.PlaneGeometry(GW * CELL, GH * CELL);
+  }
+  if (ZOO3D.hitPlane){
+    ZOO3D.hitPlane.geometry.dispose();
+    ZOO3D.hitPlane.geometry = new THREE.PlaneGeometry(GW * CELL, GH * CELL);
+  }
+  if (ZOO3D.gateGroup) ZOO3D.gateGroup.position.z = GH * CELL / 2 + 2.0;
+  if (ZOO3D.lamps) for (const l of ZOO3D.lamps) l.position.z = GH * CELL / 2 + 2.2;
+  if (ZOO3D.sun){
+    const ext = Math.max(34, Math.max(GW, GH) * CELL / 2 + 8);
+    const sc = ZOO3D.sun.shadow.camera;
+    sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext;
+    sc.updateProjectionMatrix();
+  }
+  if (ZOO3D.radius > maxCamRadius()) ZOO3D.radius = maxCamRadius();
+  zooSig = "";   /* syncThree に柵・動物・地面テクスチャの再構築をさせる */
+}
+
 function buildLuxury(stage){
   const g = new THREE.Group();
   ZOO3D.jets = []; ZOO3D.cabins = []; ZOO3D.wheel = null; ZOO3D.star = null;
   if (stage >= 1){
     /* 全国：噴水（ベンチ・低木つき） */
-    const fg = new THREE.Group(); fg.position.set(-24.5, 0, 11.5);
+    const fg = new THREE.Group(); fg.position.set(-(GW * CELL / 2) - 5.3, 0, GH * CELL / 2 - 2.9);
     const basin = part(GEO.cyl, M(0xb9cdd6), 3.6, 0.55, 3.6, 0, 0.27, 0); fg.add(basin);
     const wtr = new THREE.Mesh(GEO.cyl, ZOO3D.waterMat);
     wtr.scale.set(3.1, 0.6, 3.1); wtr.position.y = 0.3; fg.add(wtr);
@@ -2593,7 +2713,7 @@ function buildLuxury(stage){
   }
   if (stage >= 2){
     /* 世界：観覧車＋金の星 */
-    const wg = new THREE.Group(); wg.position.set(25.5, 0, -9);
+    const wg = new THREE.Group(); wg.position.set(GW * CELL / 2 + 6.3, 0, -9);
     wg.add(part(GEO.box, M(0x9fb6c0), 4.6, 0.3, 2.6, 0, 0.15, 0));
     const legMat = M(0x777777);
     [-1.4, 1.4].forEach(dx=>{
@@ -2617,7 +2737,7 @@ function buildLuxury(stage){
     wg.add(wheel); ZOO3D.wheel = wheel;
     g.add(wg);
     const star = starMesh();
-    star.scale.setScalar(1.15); star.position.set(0, 8.4, 16.4);
+    star.scale.setScalar(1.15); star.position.set(0, 8.4, GH * CELL / 2 + 2.0);
     star.castShadow = true;
     g.add(star); ZOO3D.star = star;
   }
@@ -3075,6 +3195,7 @@ function renderBest(){
 /* ---------- 描画 ---------- */
 function render(){
   if (!S) return;
+  syncMapSizeFromState(S);
   const season = seasonOf(S), wth = WEATHERS[S.weather];
   $("#hudDay").textContent = S.day + "日目";
   $("#hudSeason").textContent = season.e + season.n + " " + wth.e + wth.n;
@@ -3240,6 +3361,29 @@ const TOOLS = [
 ];
 function renderBuildTab(){
   if (!S) return;
+  /* 土地拡張（v9） */
+  const lb = $("#landBox");
+  if (lb){
+    const cur = stageOfState(S), cs = MAP_STAGES[cur];
+    if (cur >= MAP_STAGES.length - 1){
+      lb.innerHTML = '<div class="card" style="margin-bottom:0"><b>🗺️ 土地</b>： 現在 <b>' + cs.w + "×" + cs.h +
+        ' マス</b><div style="font-size:.72rem;color:var(--ink2);font-weight:700;line-height:1.55;margin-top:.2rem">最大まで拡張済みです🎉 これ以上は広げられません。</div></div>';
+    } else {
+      const ns = MAP_STAGES[cur + 1], afford = S.money >= ns.cost;
+      lb.innerHTML = '<div class="card" style="margin-bottom:0"><b>🗺️ 土地を拡張</b>： 現在 <b>' + cs.w + "×" + cs.h + " マス</b>" +
+        '<div style="font-size:.72rem;color:var(--ink2);font-weight:700;line-height:1.55;margin-top:.2rem">右と下に広がります（今ある建築・区画・動物の位置はそのまま）。次のサイズ： <b>' + ns.w + "×" + ns.h + " マス</b> ／ 価格： <b>" + ns.cost + " G</b>" +
+        (afford ? "" : '<br><span class="warnTxt">⚠️ 資金が足りません（あと ' + (ns.cost - S.money) + " G 必要です）</span>") + "</div>" +
+        '<button type="button" class="bigBtn green" id="btnExpandLand" style="margin-top:.45rem' + (afford ? "" : ";opacity:.55") + '"' + (afford ? "" : " disabled") + ">🗺️ 土地を拡張する（" + ns.cost + " G）</button></div>";
+      const eb = $("#btnExpandLand");
+      if (eb && afford) eb.addEventListener("click", ()=>{
+        showConfirm("🗺️ 土地の拡張",
+          "土地を <b>" + ns.w + "×" + ns.h + " マス</b> に拡張します（現在 " + cs.w + "×" + cs.h + "）。<br>" +
+          "価格は <b>" + ns.cost + " G</b>（所持金 " + S.money + " G → " + (S.money - ns.cost) + " G）。<br>" +
+          "右と下に広がり、今ある建築・区画・動物の位置はそのまま残ります。",
+          "拡張する", ()=> act({ k:"expand" }));
+      });
+    }
+  }
   $("#btnBuildToggle2").textContent = "建築モード： " + (UI.buildMode ? "ON（3Dでなぞれる）" : "OFF");
   /* 建築中インジケーターは3D上ではなく建築タブ側に寄せる（v7） */
   const bTab = document.querySelector('.tabBtn[data-tab="build"]');
@@ -3710,6 +3854,7 @@ function showHelp(){
     "<p><b>繁殖：</b> 同じ種類の大人2匹以上＆幸福度70以上で、毎晩赤ちゃんが生まれるチャンス。赤ちゃんは4日で大人になります。</p>" +
     "<p><b>研究とパーク：</b> 研究ポイントは毎日獲得（名声が高いほど多い）。4日ごとにパーク3択ドラフトがあります。</p>" +
     "<p><b>季節と天気：</b> 10日ごとに季節が変わり、来園者数と動物の気分に影響します。</p>" +
+    "<p><b>🗺️ 土地拡張（バージョン9）：</b> 園が手狭になったら、建築タブの「🗺️ 土地を拡張」からお金で土地を買えます。24×18 → 30×22（800G）→ 36×26（2000G）→ 42×30（4500G）の3段階で、右と下に広がります。今ある建築・区画・動物の位置はそのまま残ります。オンライン協力ではホスト側の購入が両画面に同期されます。</p>" +
     "<p><b>オンライン協力：</b> ホストが4文字コードを発行し、ゲストが参加。1つの園を2人で共同経営します（建築も含めホストの画面が正となり、両画面に同期）。</p>" +
     "<p><b>3D操作：</b> ドラッグで回転、ピンチ／ホイールでズーム、区画タップで詳細表示。建築モード中はドラッグでなぞって配置できます。</p>" +
     "<p><b>🚶 来園者モード（バージョン4）：</b> 「🚶 来園者モード」ボタンで、自分のアバターで作った園の中をお散歩できます（歩けるのは園路と入口広場だけ。柵の中には入れません）。移動は左下スティック／PCはWASD・矢印キー、カメラはドラッグ、三人称⇔一人称は「👀」ボタン（PCはCキー）。🎽着せ替えで体の色・アクセサリー・名前を変えられます。動物の区画に近づくと情報カード（種類・幸福度・ひとこと）が出て、「🔍 近づいて見る」でカメラが寄り、「📸 写真」でその場面をアルバムに保存（画像のダウンロードも可）。散歩中も経営は続き、「🌅 次の日へ」も押せます。⏸ボタンで園の動きだけ一時停止もできます。</p>" +
@@ -3820,7 +3965,7 @@ function refreshAvatar(){
 /* 歩ける場所： 園路マス＋入口前広場のみ（柵の中には入らない） */
 function walkableAt(x, z){
   if (!S) return false;
-  if (Math.abs(x) <= 4.6 && z >= GH * CELL / 2 - 0.05 && z <= 16.3) return true;
+  if (Math.abs(x) <= 4.6 && z >= GH * CELL / 2 - 0.05 && z <= GH * CELL / 2 + 1.9) return true;
   const c = cellFromWorld(x, z);
   if (c < 0) return false;
   return cellT(S.grid[c]) === CT.PATH;

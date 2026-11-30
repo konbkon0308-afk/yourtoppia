@@ -41,11 +41,11 @@
 
       /* ===== HUD ===== */
       header{
-        display:flex; align-items:center; gap:.45rem; flex-wrap:wrap;
-        padding:.4rem .6rem; background:var(--panel); border-bottom:2px solid var(--line);
+        display:flex; align-items:center; gap:.4rem; flex-wrap:wrap;
+        padding:.3rem .55rem; background:var(--panel); border-bottom:2px solid var(--line);
         z-index:30; position:relative;
       }
-      .logo{ font-family:"Fredoka","M PLUS Rounded 1c",sans-serif; font-weight:700; font-size:1.2rem; letter-spacing:.02em; color:var(--accent); white-space:nowrap; }
+      .logo{ font-family:"Fredoka","M PLUS Rounded 1c",sans-serif; font-weight:700; font-size:1.05rem; letter-spacing:.02em; color:var(--accent); white-space:nowrap; }
       .logo small{ font-family:"M PLUS Rounded 1c",sans-serif; color:var(--ink2); font-size:.68rem; font-weight:700; }
       .headBtn{ border:2px solid var(--line); background:var(--panel2); color:var(--ink);
         border-radius:999px; font-weight:800; font-size:.76rem; padding:.3rem .65rem; white-space:nowrap; }
@@ -54,10 +54,10 @@
       .delta.up{ color:var(--accent); } .delta.down{ color:var(--danger); }
       .verchip{ background:var(--accent2); color:#3a2a00; font-weight:800; font-size:.68rem;
         padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
-      .hud{ display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; margin-left:auto; }
-      .stat{ background:var(--chip); border-radius:.6rem; padding:.22rem .55rem; font-weight:800;
-        font-size:.82rem; white-space:nowrap; }
-      .stat small{ display:block; font-size:.6rem; color:var(--ink2); font-weight:700; line-height:1; }
+      .hud{ display:flex; gap:.3rem; flex-wrap:wrap; align-items:center; margin-left:auto; }
+      .stat{ background:var(--chip); border-radius:.55rem; padding:.16rem .45rem; font-weight:800;
+        font-size:.76rem; white-space:nowrap; line-height:1.25; }
+      .stat small{ display:inline; font-size:.6rem; color:var(--ink2); font-weight:700; margin-right:.22rem; }
       .stat.money{ color:#8a6d00; } .stat.fame{ color:#b3541e; }
       @media (prefers-color-scheme: dark){ .stat.money{ color:var(--gold);} .stat.fame{ color:#ffb27a;} }
 
@@ -66,22 +66,27 @@
       #sceneWrap{ flex:1; position:relative; min-width:0; background:var(--sky); }
       #gl{ position:absolute; inset:0; }
       #gl canvas{ display:block; }
-      .sceneHint{ position:absolute; left:.5rem; bottom:.5rem; background:rgba(0,0,0,.45); color:#fff;
-        font-size:.68rem; font-weight:700; padding:.25rem .55rem; border-radius:.5rem; pointer-events:none; }
       #btnNextDay{
-        position:absolute; right:.7rem; bottom:.7rem; z-index:12;
-        background:linear-gradient(180deg,#ffb63d,#f28c13); color:#fff; border:none;
-        font-weight:800; font-size:1.02rem; padding:.7rem 1.2rem; border-radius:999px;
-        box-shadow:0 6px 16px rgba(180,100,0,.4);
+        position:absolute; right:.7rem; bottom:.85rem; z-index:12;
+        width:5.4rem; height:5.4rem; border-radius:50%; padding:0;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        background:linear-gradient(180deg,#ffb63d,#f28c13); color:#fff; border:3px solid rgba(255,255,255,.65);
+        box-shadow:0 8px 20px rgba(180,100,0,.45);
       }
-      #btnNextDay:active{ transform:scale(.97); }
+      #btnNextDay .ndIcon{ font-size:1.65rem; line-height:1.05; }
+      #btnNextDay .ndTxt{ font-size:.64rem; font-weight:800; line-height:1.15; }
+      #btnNextDay:active{ transform:scale(.95); }
       #btnNextDay:disabled{ filter:grayscale(.6); opacity:.6; }
 
-      /* Ranking */
+      /* Ranking： 右からせり出すドロワー（全画面サイズ共通） */
       #rankPanel{
-        width:250px; flex:none; background:var(--panel); border-left:2px solid var(--line);
-        padding:.6rem; overflow-y:auto; z-index:20;
+        position:absolute; right:0; top:0; bottom:0; width:min(280px,84vw);
+        background:var(--panel); border-left:2px solid var(--line);
+        padding:.6rem; overflow-y:auto; z-index:20; box-shadow:var(--shadow);
+        display:none;
       }
+      #rankPanel.open{ display:block; animation:rankIn .22s ease; }
+      @keyframes rankIn{ from{ transform:translateX(36px); opacity:.35; } to{ transform:translateX(0); opacity:1; } }
       #rankPanel h3{ margin:.1rem 0 .5rem; font-size:.9rem; }
       .rankRow{ border:1.5px solid var(--line); border-radius:.7rem; padding:.4rem .5rem; margin-bottom:.4rem; background:var(--panel2); }
       .rankRow.me{ border-color:var(--accent2); background:linear-gradient(180deg, rgba(242,168,29,.14), transparent); }
@@ -95,16 +100,38 @@
       .stageBadge.nation{ background:#9fd0ff; color:#0d3050; }
       #goalNote{ font-size:.74rem; font-weight:700; color:var(--ink2); background:var(--chip);
         border-radius:.6rem; padding:.45rem .55rem; margin-bottom:.55rem; line-height:1.5; }
-      #rankToggle{ display:none; }
-
-      /* Bottom panel */
-      #bottomPanel{ background:var(--panel); border-top:2px solid var(--line); z-index:25; position:relative; }
-      #tabs{ display:flex; gap:.35rem; padding:.45rem .6rem 0; }
-      .tabBtn{ flex:1; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
-        border-radius:.7rem .7rem 0 0; border-bottom:none; font-weight:800; font-size:.85rem; padding:.45rem .2rem; }
-      .tabBtn.on{ background:var(--tab-on); color:#fff; border-color:var(--tab-on); }
-      .tabBody{ height:31vh; min-height:170px; overflow-y:auto; padding:.6rem; border-top:2px solid var(--line); }
+      /* ===== 下部タブバー＋ボトムシート（縦画面）／右カラム（横画面） ===== */
+      #bottomPanel{ background:var(--panel); border-top:2px solid var(--line); z-index:25; position:relative;
+        display:flex; flex-direction:column; }
+      #sheet{ order:1; display:none; flex-direction:column; max-height:65vh; }
+      #bottomPanel.sheetOpen #sheet{ display:flex; animation:sheetUp .22s ease; }
+      @keyframes sheetUp{ from{ transform:translateY(16px); opacity:.35; } to{ transform:translateY(0); opacity:1; } }
+      @media (prefers-reduced-motion: reduce){ #bottomPanel.sheetOpen #sheet{ animation:none; } #rankPanel.open{ animation:none; } }
+      .grabBar{ width:44px; height:5px; border-radius:99px; background:var(--line); margin:.35rem auto 0; flex:none; }
+      #sheetHead{ display:flex; align-items:center; gap:.5rem; padding:.35rem .6rem .15rem; }
+      #sheetTitle{ font-weight:800; font-size:.92rem; flex:1; }
+      #sheetClose{ flex:none; width:2.1rem; height:2.1rem; min-height:2.1rem; border-radius:50%;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink); font-weight:800; font-size:.85rem; padding:0; }
+      #sheetClose:hover{ border-color:var(--danger); color:var(--danger); }
+      #sheetScrim{ position:absolute; inset:0; background:rgba(10,25,10,.28); z-index:18; display:none; }
+      #sheetScrim.show{ display:block; }
+      #tabs{ order:2; display:flex; gap:.2rem; padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom)); }
+      .tabBtn{ flex:1; border:none; background:transparent; color:var(--ink2);
+        border-radius:.7rem; font-weight:800; font-size:.64rem; padding:.3rem .1rem .2rem;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.05rem; min-height:3.1rem; }
+      .tabBtn .tIcon{ font-size:1.15rem; line-height:1.1; }
+      .tabBtn.on{ background:var(--chip); color:var(--ink); box-shadow:inset 0 0 0 2px var(--tab-on); }
+      .tabBtn.building{ background:#fff3d1; color:#6b4e00; box-shadow:inset 0 0 0 2px var(--accent2); }
+      @media (prefers-color-scheme: dark){ .tabBtn.building{ background:#4a3a10; color:#ffd968; } }
+      .tabBody{ flex:1; min-height:0; overflow-y:auto; padding:.55rem .6rem .7rem; }
       .tabPage{ display:none; } .tabPage.on{ display:block; }
+
+      /* その他メニュー */
+      .menuRow{ display:flex; align-items:center; gap:.65rem; width:100%; text-align:left;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        border-radius:.8rem; padding:.6rem .7rem; font-weight:800; font-size:.9rem; margin-bottom:.5rem; }
+      .menuRow small{ display:block; font-size:.68rem; color:var(--ink2); font-weight:700; margin-top:.1rem; }
+      .menuRow .mIcon{ font-size:1.3rem; line-height:1; }
 
       .shopGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.55rem; }
       .card{ border:2px solid var(--line); border-radius:.9rem; padding:.55rem; background:var(--panel2); position:relative; }
@@ -127,7 +154,7 @@
 
       /* Plot card overlay */
       #plotCard{
-        position:absolute; left:.6rem; top:3.6rem; z-index:11; width:min(300px, 84vw);
+        position:absolute; left:.6rem; top:3.2rem; z-index:11; width:min(300px, 84vw);
         background:var(--panel); border:2px solid var(--line); border-radius:1rem; box-shadow:var(--shadow);
         padding:.6rem .7rem; display:none; max-height:62%; overflow-y:auto;
       }
@@ -145,13 +172,6 @@
         font-weight:800; font-size:.78rem; color:var(--ink); text-align:left; }
       .habBtn:active{ border-color:var(--accent); }
 
-      /* Build mode (v3) */
-      #btnBuildMode{
-        position:absolute; left:.6rem; top:.6rem; z-index:12;
-        background:var(--panel); border:2px solid var(--accent2); color:var(--ink);
-        border-radius:999px; font-weight:800; font-size:.82rem; padding:.5rem .9rem; box-shadow:var(--shadow);
-      }
-      #btnBuildMode.on{ background:var(--accent2); color:#3a2a00; }
       .toolGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:.45rem; margin:.4rem 0 .6rem; }
       .toolBtn{ border:2px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:.7rem;
         padding:.45rem .3rem; font-weight:800; font-size:.78rem; text-align:center; line-height:1.35; }
@@ -195,22 +215,36 @@
       #reportCard .rRow:first-of-type{ border-top:none; }
       #reportCard .rTotal{ border-top:2px solid var(--line); margin-top:.15rem; padding-top:.2rem; font-size:.88rem; }
 
-      /* はじめのガイド（v6） */
-      #guideBar{ display:none; align-items:center; gap:.35rem; flex-wrap:wrap;
-        padding:.4rem .6rem; background:var(--panel2); border-bottom:2px solid var(--line); }
-      #guideBar.show{ display:flex; }
-      #guideBar .gTitle{ font-weight:800; font-size:.76rem; white-space:nowrap; }
-      .gStep{ font-size:.7rem; font-weight:800; padding:.22rem .55rem; border-radius:999px;
-        background:var(--panel); border:1.5px solid var(--line); color:var(--ink2); white-space:nowrap; }
-      .gStep.now{ border-color:var(--accent2); color:var(--ink); background:#fff3d1; box-shadow:0 0 0 2px rgba(242,168,29,.35); }
-      @media (prefers-color-scheme: dark){ .gStep.now{ background:#4a3a10; } }
-      .gStep.done{ background:var(--accent); border-color:var(--accent); color:#fff; }
-      #guideClose{ margin-left:auto; border:1.5px solid var(--line); background:var(--panel); color:var(--ink2);
-        border-radius:999px; font-weight:800; font-size:.7rem; padding:.22rem .6rem; min-height:2rem; white-space:nowrap; }
+      /* ガイドチップ（v7）： 左上の小チップに格納、タップで展開 */
+      #guideChip{ position:absolute; left:.6rem; top:.6rem; z-index:12;
+        background:rgba(20,35,18,.85); color:#fff; border:2px solid rgba(255,255,255,.55);
+        border-radius:999px; font-weight:800; font-size:.76rem; padding:.42rem .75rem; box-shadow:var(--shadow); }
+      #guidePop{ position:absolute; left:.6rem; top:3.15rem; z-index:19; width:min(300px,86vw);
+        background:var(--panel); border:2px solid var(--accent2); border-radius:1rem; box-shadow:var(--shadow);
+        padding:.6rem .7rem; display:none; }
+      #guidePop.show{ display:block; }
+      #guidePop h4{ margin:0 0 .35rem; font-size:.88rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+      .gRow{ display:flex; gap:.45rem; align-items:baseline; font-size:.76rem; font-weight:700; padding:.18rem 0; color:var(--ink2); }
+      .gRow.done{ color:var(--accent); }
+      .gRow.now{ color:var(--ink); font-weight:800; }
+      .gRow .gMark{ flex:none; width:1.2rem; text-align:center; }
+      #guidePop .gHint{ margin-top:.4rem; font-size:.74rem; font-weight:800; background:var(--chip);
+        border-radius:.55rem; padding:.4rem .55rem; line-height:1.5; }
+      #guidePop .gBtns{ display:flex; gap:.4rem; margin-top:.5rem; }
+
+      /* 回転ヒント（v7）： 縦画面で開始した時だけ一度だけ */
+      #rotateHint{ position:absolute; left:50%; transform:translateX(-50%); top:.55rem; z-index:12;
+        display:none; align-items:center; gap:.45rem; background:rgba(20,35,18,.88); color:#fff;
+        font-size:.72rem; font-weight:800; padding:.38rem .45rem .38rem .8rem; border-radius:999px;
+        box-shadow:var(--shadow); white-space:nowrap; max-width:94vw; }
+      #rotateHint.show{ display:flex; }
+      #rotateHint button{ background:rgba(255,255,255,.22); color:#fff; border:none; border-radius:50%;
+        width:1.6rem; height:1.6rem; min-height:1.6rem; font-weight:800; padding:0; flex:none; }
       #toolInfo{ font-size:.74rem; font-weight:700; line-height:1.6; color:var(--ink2);
         background:var(--chip); border-radius:.6rem; padding:.45rem .6rem; margin:.2rem 0 .5rem; }
       #toolInfo .warnTxt{ color:var(--danger); font-weight:800; }
-      #rankClose{ display:none; }
+      #rankClose{ display:block; width:100%; margin-bottom:.5rem; border:2px solid var(--line); background:var(--panel2);
+        color:var(--ink); border-radius:.6rem; font-weight:800; font-size:.8rem; padding:.45rem; }
 
       /* Online bar */
       #onlineBar{ display:none; align-items:center; gap:.45rem; flex-wrap:wrap;
@@ -277,14 +311,15 @@
       .toast{ background:rgba(20,35,18,.92); color:#fff; font-weight:800; font-size:.82rem; padding:.5rem .9rem; border-radius:999px; box-shadow:var(--shadow); text-align:center; }
       .toast.bad{ background:rgba(140,30,20,.93); } .toast.gold{ background:rgba(160,110,0,.95); }
 
-      /* ===== 来園者モード（v4） ===== */
-      #btnWalkMode{
-        position:absolute; left:.6rem; top:3.35rem; z-index:12;
-        background:var(--panel); border:2px solid var(--accent); color:var(--ink);
-        border-radius:999px; font-weight:800; font-size:.82rem; padding:.5rem .9rem; box-shadow:var(--shadow);
-      }
-      body.walk #btnWalkMode, body.walk #btnBuildMode, body.walk #rankToggle,
-      body.walk #btnNextDay, body.walk #plotCard, body.walk .sceneHint, body.walk #guideBar{ display:none !important; }
+      /* 右側の縦並びアイコンボタン（v7） */
+      #sideBtns{ position:absolute; right:.55rem; top:.55rem; z-index:13; display:flex; flex-direction:column; gap:.45rem; }
+      .sideBtn{ width:3.3rem; height:3.3rem; min-height:3.3rem; border-radius:50%; border:2px solid var(--line);
+        background:var(--panel); color:var(--ink); box-shadow:var(--shadow);
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0; }
+      .sideBtn .sIcon{ font-size:1.15rem; line-height:1.05; }
+      .sideBtn .sTxt{ font-size:.52rem; font-weight:800; line-height:1.05; }
+      body.walk #sideBtns, body.walk #btnNextDay, body.walk #plotCard,
+      body.walk #guideChip, body.walk #guidePop, body.walk #rotateHint, body.walk #sheetScrim{ display:none !important; }
       body.walk #bottomPanel, body.walk #rankPanel{ display:none !important; }
       #walkUI{ position:absolute; inset:0; z-index:14; display:none; pointer-events:none; }
       body.walk #walkUI{ display:block; }
@@ -335,24 +370,36 @@
       }
 
       @media (max-width:760px){
-        #rankClose{ display:block; width:100%; margin-bottom:.5rem; border:2px solid var(--line); background:var(--panel2);
-          color:var(--ink); border-radius:.6rem; font-weight:800; font-size:.8rem; padding:.45rem; }
-        #rankPanel{ position:absolute; right:0; top:0; bottom:0; display:none; box-shadow:var(--shadow); width:min(270px,82vw); }
-        #rankPanel.open{ display:block; }
-        #rankToggle{ display:block; position:absolute; right:.6rem; top:.6rem; z-index:13;
-          background:var(--panel); border:2px solid var(--line); color:var(--ink); border-radius:999px;
-          font-weight:800; font-size:.78rem; padding:.45rem .8rem; box-shadow:var(--shadow); }
-        .tabBody{ height:34vh; }
-        .logo{ font-size:1rem; }
-        .stat{ font-size:.74rem; padding:.18rem .45rem; }
-        #btnNextDay{ font-size:.92rem; padding:.62rem 1rem; }
+        .logo{ font-size:.95rem; }
+        #btnNextDay{ width:4.8rem; height:4.8rem; right:.55rem; bottom:.7rem; }
+        #btnNextDay .ndIcon{ font-size:1.45rem; }
+      }
+
+      /* ===== 横画面： PCタイクーン風2カラム（v7） ===== */
+      @media (orientation: landscape) and (min-width: 700px){
+        body{ display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,34%); grid-template-rows:auto auto minmax(0,1fr); }
+        header{ grid-column:1 / -1; grid-row:1; }
+        #onlineBar{ grid-column:1 / -1; grid-row:2; }
+        #main{ grid-column:1; grid-row:3; }
+        #bottomPanel{ grid-column:2; grid-row:3; border-top:none; border-left:2px solid var(--line); min-height:0; }
+        body.walk #main{ grid-column:1 / -1; }
+        #tabs{ order:1; border-bottom:2px solid var(--line); }
+        #sheet{ order:2; display:flex; flex:1; min-height:0; max-height:none; animation:none; }
+        #sheetClose, #sheetScrim, .grabBar{ display:none !important; }
+        /* 来園者モード（横画面）： スティック左下・ボタン類は右寄せ */
+        #joy{ left:1.1rem; bottom:1rem; width:128px; height:128px; }
+        #emoteBar{ right:1.1rem; bottom:1rem; }
+        #walkCard{ top:.6rem; width:min(360px,44vw); }
+        #dressPanel{ top:3.8rem; }
+        #walkBtns{ max-width:56vw; }
+        #walkTop{ max-width:40vw; }
       }
     </style>
   </head>
   <body>
     <header>
       <div class="logo">🦁 Yourtoppia <small>ユアトピア</small></div>
-      <span class="verchip">バージョン 6</span>
+      <span class="verchip">バージョン 7</span>
       <button class="headBtn" id="btnHelpTop" type="button" title="あそびかた・ルール説明を開きます">❓ あそびかた</button>
       <button class="headBtn" id="btnHome" type="button" title="タイトル画面に戻ります（確認が出ます）">🏠 タイトル</button>
       <div class="hud">
@@ -375,14 +422,16 @@
       <div id="commLog"></div>
     </div>
 
-    <div id="guideBar"></div>
-
     <div id="main">
       <div id="sceneWrap">
         <div id="gl"></div>
-        <button id="rankToggle" type="button">🏆 ランキング</button>
-        <button id="btnBuildMode" type="button">🏗️ 建築モード</button>
-        <button id="btnWalkMode" type="button">🚶 来園者モード</button>
+        <button id="guideChip" type="button" style="display:none">🌱 ガイド</button>
+        <div id="guidePop"></div>
+        <div id="sideBtns">
+          <button class="sideBtn" id="btnWalkMode" type="button"><span class="sIcon">🚶</span><span class="sTxt">来園者</span></button>
+          <button class="sideBtn" id="rankToggle" type="button"><span class="sIcon">🏆</span><span class="sTxt">順位</span></button>
+        </div>
+        <div id="rotateHint"><span>📱 横画面にすると園が広く見えるよ</span><button id="rotHintClose" type="button" aria-label="閉じる">✖</button></div>
         <div id="plotCard"></div>
         <div id="walkUI">
           <div id="walkTop">
@@ -412,9 +461,9 @@
           <div id="emoteBar"></div>
           <div id="walkFlash"></div>
         </div>
-        <div class="sceneHint" id="sceneHint">ドラッグ： 回転 ／ ピンチ・ホイール: ズーム ／ 区画タップ: 詳細</div>
-        <button id="btnNextDay" type="button">🌅 次の日へ</button>
+        <button id="btnNextDay" type="button"><span class="ndIcon">🌅</span><span class="ndTxt">次の日へ</span></button>
       </div>
+      <div id="sheetScrim"></div>
       <aside id="rankPanel">
         <button id="rankClose" type="button">✖ ランキングを閉じる</button>
         <h3>🏆 名声ランキング</h3>
@@ -426,13 +475,15 @@
     </div>
 
     <div id="bottomPanel">
-      <div id="tabs">
-        <button class="tabBtn on" data-tab="shop" type="button">🛒 動物ショップ</button>
-        <button class="tabBtn" data-tab="build" type="button">🏗️ 建築</button>
-        <button class="tabBtn" data-tab="research" type="button">🔬 研究</button>
-        <button class="tabBtn" data-tab="log" type="button">📰 レポート＆ログ</button>
-      </div>
-      <div class="tabBody">
+      <div id="sheet">
+        <div id="sheetTop">
+          <div class="grabBar"></div>
+          <div id="sheetHead">
+            <span id="sheetTitle">🛒 動物ショップ</span>
+            <button id="sheetClose" type="button" aria-label="パネルを閉じる">✖</button>
+          </div>
+        </div>
+        <div class="tabBody">
         <div class="tabPage on" id="tab-shop">
           <b style="font-size:.85rem">🗺️ 区画リスト（タップで選択／配置先に）</b>
           <div id="encList" style="margin:.45rem 0 .7rem"></div>
@@ -485,6 +536,24 @@
           <div id="reportCard"></div>
           <div id="logList"></div>
         </div>
+        <div class="tabPage" id="tab-menu">
+          <button class="menuRow" id="menuRank" type="button"><span class="mIcon">🏆</span><span>名声ランキング<small>ライバル園との順位と、園の記録をみる</small></span></button>
+          <button class="menuRow" id="menuWalk" type="button"><span class="mIcon">🚶</span><span>来園者モード<small>アバターで園をお散歩（着せ替え・写真つき）</small></span></button>
+          <button class="menuRow" id="menuHelp" type="button"><span class="mIcon">❓</span><span>あそびかた・ルール<small>遊び方と詳しいルール説明</small></span></button>
+          <button class="menuRow" id="menuHome" type="button"><span class="mIcon">🏠</span><span>タイトルに戻る<small>進行中のゲームはリセットされます</small></span></button>
+          <p style="font-size:.72rem;color:var(--ink2);font-weight:700;line-height:1.7;margin:.3rem 0 0">
+            🖱️ 操作メモ： 3Dの園はドラッグで回転、ピンチ／ホイールでズーム、区画タップで詳細が出ます。
+            横画面にすると右側にパネルが出て、園が広く見えます。
+          </p>
+        </div>
+        </div>
+      </div>
+      <div id="tabs">
+        <button class="tabBtn on" data-tab="shop" type="button"><span class="tIcon">🛒</span>ショップ</button>
+        <button class="tabBtn" data-tab="build" type="button"><span class="tIcon">🏗️</span>建築</button>
+        <button class="tabBtn" data-tab="research" type="button"><span class="tIcon">🔬</span>研究</button>
+        <button class="tabBtn" data-tab="log" type="button"><span class="tIcon">📰</span>レポート</button>
+        <button class="tabBtn" data-tab="menu" type="button"><span class="tIcon">☰</span>その他</button>
       </div>
     </div>
 
@@ -495,7 +564,7 @@
     <div id="titleScreen">
       <div class="titleInner">
         <div class="gameTitle"><span class="gtEmoji">🦁</span> <span class="gtText">Yourtoppia</span></div>
-        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 6</span></p>
+        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 7</span></p>
 
         <div class="titleCard">
           <h3>🎯 あそびかた（かんたん）</h3>
@@ -537,7 +606,7 @@
 <script>
 "use strict";
 /* =========================================================
-   Yourtoppia バージョン 6
+   Yourtoppia バージョン 7
    自由建築の経営シミュ： グリッド建築＋区画自動検出＋設備・満足度
    ローグライク動物園経営： ソロ / PeerJS協力（ホスト権威型）
    v4追加： 来園者モード（お散歩モード）― アバターで園内を歩行、
@@ -546,6 +615,12 @@
    来園者を3Dキャラクター化（服・髪のバリエーション、眺める/座る/買い物行動、
    満足度吹き出し、人数は来園者数に連動・最大60体）
    v6改修： UIの親切化＋フォント刷新（ゲームシステム・協力・セーブ仕様は不変）
+   v7改修： 画面構成の再設計（レイアウトのみ、ゲームシステム・数値・協力・セーブ仕様は不変）
+   3Dビューを主役に： HUDは上部の細いバーに集約、パネルは下部タブ＋ボトムシート方式
+   （最大65vh・シート内スクロール・外タップ/✖/下スワイプで閉じる）、ガイドは左上チップ化、
+   「次の日へ」は右下の丸ボタン、来園者/順位は右側の縦並びアイコンボタン、順位はドロワー化。
+   横画面（landscape 700px〜）では左3D＋右パネル列のPCタイクーン風2カラムに切替、
+   縦画面で開始した時だけ回転ヒントを一度だけ表示。来園者モードも横画面配置に最適化。
    ロゴはFredoka＋虹色グラデーション、日本語UIはM PLUS Rounded 1cに統一。
    全モーダル/パネルに✖閉じる、ヘルプ常時表示、タイトルへ戻る導線、
    画面外タップ/Escape/スマホの戻る操作で閉じられる。初回ガイド（ステップ式）、
@@ -553,7 +628,7 @@
    空状態の案内、日次レポートの収支内訳（色分け）、HUD数値の増減表示（▲▼）、
    ランクアップ/日次サマリーのトースト通知。
    ========================================================= */
-const APP_VER = "6";
+const APP_VER = "7";
 const PEER_PREFIX = "yourtoppia-v6-";
 
 /* ---------- データ ---------- */
@@ -715,7 +790,7 @@ const STAGE_NAMES = ["地方","全国","世界"];
 let S = null;               // 共有ゲーム状態（ホスト/ソロが保持、ゲストはスナップショットで受信）
 const UI = { selEnc:-1, selCell:-1, placing:-1, tab:"shop", diff:"normal", dismissedReport:0,
              buildMode:false, tool:"path", floorHab:"sav", facId:"toilet", movingId:null,
-             prev:null, lastReportDay:0, guideOff:false };
+             prev:null, lastReportDay:0, guideOff:false, guideOpen:false };
 
 /* ---------- 来園者モード（v4）のクライアント側状態（共有状態Sには入れない） ---------- */
 const AV_COLORS = [0xe2543e, 0x3fa7dd, 0x43c474, 0xf2d13d, 0xff8ab0, 0xa04fd0, 0xf28c13, 0x2ec4b6];
@@ -2990,22 +3065,27 @@ function guideSteps(){
   ];
 }
 function renderGuide(){
-  const bar = $("#guideBar");
-  if (!bar || !S) return;
-  if (UI.guideOff || WALK.on){ bar.classList.remove("show"); return; }
+  const chip = $("#guideChip"), pop = $("#guidePop");
+  if (!chip || !pop || !S) return;
   const steps = guideSteps();
   const doneN = steps.filter(s=>s.done).length;
   const allDone = doneN === steps.length;
+  /* 完了したらチップごと自動で消える（v7） */
+  if (UI.guideOff || WALK.on || allDone){ chip.style.display = "none"; pop.classList.remove("show"); UI.guideOpen = false; return; }
+  chip.style.display = "";
+  chip.textContent = "🌱 ガイド " + doneN + "/" + steps.length;
   const nowIdx = steps.findIndex(s=>!s.done);
-  bar.innerHTML = '<span class="gTitle">' + (allDone ? "🎉 ガイド完了！" : "🌱 はじめのガイド（" + doneN + "/" + steps.length + "）") + "</span>" +
-    steps.map((s, i)=> '<span class="gStep' + (s.done ? " done" : i === nowIdx ? " now" : "") + '">' +
-      (s.done ? "✓ " : (i + 1) + ". ") + s.t + "</span>").join("") +
-    (allDone
-      ? '<span style="font-size:.72rem;font-weight:700">あとは自由に経営して、世界一を目指そう！</span>'
-      : '<span style="font-size:.72rem;font-weight:700">👉 つぎ： ' + escapeHtml(steps[nowIdx].tip) + "</span>") +
-    '<button id="guideClose" type="button">' + (allDone ? "✖ 閉じる" : "✖ ガイドを消す") + "</button>";
-  bar.classList.add("show");
-  bar.querySelector("#guideClose").addEventListener("click", ()=>{ UI.guideOff = true; renderGuide(); });
+  pop.innerHTML = '<h4><span>🌱 はじめのガイド（' + doneN + "/" + steps.length + '）</span>' +
+    '<button class="miniBtn" id="guidePopClose" type="button">✖ 閉じる</button></h4>' +
+    steps.map((s, i)=> '<div class="gRow' + (s.done ? " done" : i === nowIdx ? " now" : "") + '">' +
+      '<span class="gMark">' + (s.done ? "✓" : (i + 1) + ".") + "</span><span>" + s.t + "</span></div>").join("") +
+    '<div class="gHint">👉 つぎ： ' + escapeHtml(steps[nowIdx].tip) + "</div>" +
+    '<div class="gBtns"><button class="miniBtn" id="guideOffBtn" type="button">ガイドを消す</button></div>';
+  pop.classList.toggle("show", !!UI.guideOpen);
+  const pc = pop.querySelector("#guidePopClose");
+  if (pc) pc.addEventListener("click", ()=>{ UI.guideOpen = false; pop.classList.remove("show"); });
+  const ob = pop.querySelector("#guideOffBtn");
+  if (ob) ob.addEventListener("click", ()=>{ UI.guideOff = true; UI.guideOpen = false; renderGuide(); });
 }
 function encWarnings(enc){
   const w = [];
@@ -3062,11 +3142,12 @@ const TOOLS = [
 function renderBuildTab(){
   if (!S) return;
   $("#btnBuildToggle2").textContent = "建築モード： " + (UI.buildMode ? "ON（3Dでなぞれる）" : "OFF");
-  $("#btnBuildMode").classList.toggle("on", UI.buildMode);
-  $("#btnBuildMode").textContent = UI.buildMode ? "🏗️ 建築中…（タップで終了）" : "🏗️ 建築モード";
-  $("#sceneHint").textContent = UI.buildMode
-    ? "建築モード： 3D画面をタップ・なぞって配置 ／ 2本指ピンチ: ズーム"
-    : "ドラッグ: 回転 ／ ピンチ・ホイール: ズーム ／ 区画タップ: 詳細";
+  /* 建築中インジケーターは3D上ではなく建築タブ側に寄せる（v7） */
+  const bTab = document.querySelector('.tabBtn[data-tab="build"]');
+  if (bTab){
+    bTab.classList.toggle("building", UI.buildMode);
+    bTab.innerHTML = '<span class="tIcon">🏗️</span>' + (UI.buildMode ? "建築中…" : "建築");
+  }
   $("#toolGrid").innerHTML = TOOLS.map(t =>
     '<button type="button" class="toolBtn' + (UI.tool === t.id ? " on" : "") + '" data-tool="' + t.id + '">' +
     t.n + "<small>" + t.d + (t.cost != null ? " ／ " + t.cost + "G" : "") + "</small></button>"
@@ -4146,7 +4227,23 @@ setInterval(()=>{
 function startGameUI(){
   $("#titleScreen").style.display = "none";
   initThreeOnce();
+  maybeShowRotateHint();
 }
+/* 回転ヒント（v7）： 縦画面で開始した時だけ、一度だけ控えめに出す */
+function maybeShowRotateHint(){
+  let seen = false;
+  try { seen = !!localStorage.getItem("yourtoppia_rotHint"); } catch(e){}
+  if (seen) return;
+  if (window.innerHeight > window.innerWidth) $("#rotateHint").classList.add("show");
+}
+function dismissRotateHint(){
+  $("#rotateHint").classList.remove("show");
+  try { localStorage.setItem("yourtoppia_rotHint", "1"); } catch(e){}
+}
+$("#rotHintClose").addEventListener("click", dismissRotateHint);
+window.addEventListener("orientationchange", ()=>{
+  if (window.innerWidth > window.innerHeight) dismissRotateHint();
+});
 let threeInited = false;
 function initThreeOnce(){ if (!threeInited){ threeInited = true; initThree(); } }
 
@@ -4156,15 +4253,54 @@ document.querySelectorAll(".diffBtn").forEach(b=>{
     b.classList.add("on"); UI.diff = b.dataset.diff;
   });
 });
+/* ---------- 下部タブ＋ボトムシート（v7） ---------- */
+const LAND_MQ = window.matchMedia("(orientation: landscape) and (min-width: 700px)");
+const TAB_TITLES = { shop:"🛒 動物ショップ", build:"🏗️ 建築", research:"🔬 研究", log:"📰 レポート＆ログ", menu:"☰ その他" };
+function pokeResize(){
+  window.dispatchEvent(new Event("resize"));
+  setTimeout(()=> window.dispatchEvent(new Event("resize")), 280);
+}
+function switchTab(tab){
+  document.querySelectorAll(".tabBtn").forEach(x=>x.classList.toggle("on", x.dataset.tab === tab));
+  document.querySelectorAll(".tabPage").forEach(x=>x.classList.toggle("on", x.id === "tab-" + tab));
+  UI.tab = tab;
+  $("#sheetTitle").textContent = TAB_TITLES[tab] || "";
+}
+function openSheet(){
+  $("#bottomPanel").classList.add("sheetOpen");
+  $("#sheetScrim").classList.add("show");
+  pokeResize();
+}
+function closeSheet(){
+  $("#bottomPanel").classList.remove("sheetOpen");
+  $("#sheetScrim").classList.remove("show");
+  pokeResize();
+}
 document.querySelectorAll(".tabBtn").forEach(b=>{
   b.addEventListener("click", ()=>{
-    document.querySelectorAll(".tabBtn").forEach(x=>x.classList.remove("on"));
-    document.querySelectorAll(".tabPage").forEach(x=>x.classList.remove("on"));
-    b.classList.add("on");
-    $("#tab-" + b.dataset.tab).classList.add("on");
-    UI.tab = b.dataset.tab;
+    const tab = b.dataset.tab;
+    /* 縦画面： 開いているタブをもう一度押すとシートを閉じる */
+    if (!LAND_MQ.matches && UI.tab === tab && $("#bottomPanel").classList.contains("sheetOpen")){ closeSheet(); return; }
+    switchTab(tab); openSheet();
   });
 });
+$("#sheetClose").addEventListener("click", closeSheet);
+$("#sheetScrim").addEventListener("click", closeSheet);
+(function wireSheetSwipe(){
+  const top = $("#sheetTop"); let sy = null;
+  top.addEventListener("touchstart", e=>{ sy = e.touches[0].clientY; }, { passive:true });
+  top.addEventListener("touchend", e=>{
+    if (sy !== null && e.changedTouches[0].clientY - sy > 48) closeSheet();
+    sy = null;
+  }, { passive:true });
+})();
+/* ガイドチップ： タップで展開/収納 */
+$("#guideChip").addEventListener("click", ()=>{ UI.guideOpen = !UI.guideOpen; renderGuide(); });
+/* その他メニュー */
+$("#menuRank").addEventListener("click", ()=>{ closeSheet(); $("#rankPanel").classList.add("open"); });
+$("#menuWalk").addEventListener("click", ()=>{ closeSheet(); if (!WALK.on) enterWalk(); });
+$("#menuHelp").addEventListener("click", showHelp);
+$("#menuHome").addEventListener("click", ()=> $("#btnHome").click());
 $("#btnSolo").addEventListener("click", ()=>{
   NET.role = "solo";
   S = newState(UI.diff, $("#zooNameIn").value.trim());
@@ -4184,15 +4320,6 @@ $("#btnHome").addEventListener("click", ()=>{
 $("#rankClose").addEventListener("click", ()=> $("#rankPanel").classList.remove("open"));
 $("#dressClose").addEventListener("click", ()=> $("#dressPanel").classList.remove("show"));
 $("#btnReroll").addEventListener("click", ()=> act({ k:"reroll" }));
-$("#btnBuildMode").addEventListener("click", ()=>{
-  setBuildMode(!UI.buildMode);
-  if (UI.buildMode){
-    document.querySelectorAll(".tabBtn").forEach(x=>x.classList.toggle("on", x.dataset.tab === "build"));
-    document.querySelectorAll(".tabPage").forEach(x=>x.classList.toggle("on", x.id === "tab-build"));
-    UI.tab = "build";
-    toast("🏗️ 建築モードON： ツールを選んで3D画面やマップをなぞってね");
-  }
-});
 $("#btnBuildToggle2").addEventListener("click", ()=> setBuildMode(!UI.buildMode));
 (function wireGridEd(){
   const el = $("#gridEd");
@@ -4243,6 +4370,9 @@ window.addEventListener("keydown", (e)=>{
   if (e.key !== "Escape") return;
   if ($("#modalWrap").classList.contains("show") && isClosableModal()){ hideModal(); return; }
   if ($("#dressPanel").classList.contains("show")){ $("#dressPanel").classList.remove("show"); return; }
+  if ($("#guidePop").classList.contains("show")){ UI.guideOpen = false; $("#guidePop").classList.remove("show"); return; }
+  if (!LAND_MQ.matches && $("#bottomPanel").classList.contains("sheetOpen")){ closeSheet(); return; }
+  if ($("#rankPanel").classList.contains("open")){ $("#rankPanel").classList.remove("open"); return; }
   if (UI.selEnc >= 0 || UI.selCell >= 0){ UI.selEnc = -1; UI.selCell = -1; if (S) render(); }
 });
 renderBest();

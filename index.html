@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>Yourtoppia（ユアトピア）｜3D動物園ローグライク</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
@@ -34,7 +34,10 @@
         display:flex; flex-direction:column;
       }
       button, [role="button"], select, input{ min-height:2.25rem; font-family:inherit; }
-      button{ cursor:pointer; }
+      button{ cursor:pointer; transition:transform .08s ease, filter .15s ease, background .15s ease; }
+      button:active{ transform:scale(.95); }
+      button:disabled{ cursor:not-allowed; }
+      button:focus-visible{ outline:3px solid var(--accent2); outline-offset:2px; }
 
       /* ===== HUD ===== */
       header{
@@ -42,8 +45,13 @@
         padding:.4rem .6rem; background:var(--panel); border-bottom:2px solid var(--line);
         z-index:30; position:relative;
       }
-      .logo{ font-weight:800; font-size:1.15rem; letter-spacing:.02em; color:var(--accent); white-space:nowrap; }
-      .logo small{ color:var(--ink2); font-size:.68rem; font-weight:700; }
+      .logo{ font-family:"Fredoka","M PLUS Rounded 1c",sans-serif; font-weight:700; font-size:1.2rem; letter-spacing:.02em; color:var(--accent); white-space:nowrap; }
+      .logo small{ font-family:"M PLUS Rounded 1c",sans-serif; color:var(--ink2); font-size:.68rem; font-weight:700; }
+      .headBtn{ border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        border-radius:999px; font-weight:800; font-size:.76rem; padding:.3rem .65rem; white-space:nowrap; }
+      .headBtn:hover{ border-color:var(--accent2); }
+      .delta{ font-size:.64rem; font-weight:800; margin-left:.28rem; }
+      .delta.up{ color:var(--accent); } .delta.down{ color:var(--danger); }
       .verchip{ background:var(--accent2); color:#3a2a00; font-weight:800; font-size:.68rem;
         padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
       .hud{ display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; margin-left:auto; }
@@ -106,7 +114,9 @@
       .rar{ position:absolute; top:.45rem; right:.5rem; font-size:.68rem; font-weight:800; }
       .rar.r0{ color:#7d8b74; } .rar.r1{ color:#2b7cd3; } .rar.r2{ color:#a04fd0; } .rar.r3{ color:#d99400; }
       .buyBtn{ width:100%; margin-top:.4rem; background:var(--accent); color:#fff; border:none;
-        border-radius:.6rem; font-weight:800; padding:.45rem; font-size:.85rem; }
+        border-radius:.6rem; font-weight:800; padding:.6rem .45rem; font-size:.88rem; min-height:2.7rem; }
+      .card .hintOk{ color:var(--accent); font-weight:800; }
+      .card .hintNg{ color:var(--danger); font-weight:800; }
       .buyBtn:disabled{ background:#9db59b; }
       .buyBtn.placing{ background:var(--accent2); color:#3a2a00; }
       .miniBtn{ border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
@@ -179,6 +189,28 @@
       #logList .bad{ color:var(--danger); } #logList .good{ color:var(--accent); }
       #reportCard{ background:var(--chip); border-radius:.8rem; padding:.55rem .7rem; font-size:.8rem;
         font-weight:700; line-height:1.7; margin-bottom:.6rem; display:none; }
+      #reportCard .pos{ color:var(--accent); font-weight:800; }
+      #reportCard .neg{ color:var(--danger); font-weight:800; }
+      #reportCard .rRow{ display:flex; justify-content:space-between; gap:.6rem; border-top:1px dashed var(--line); padding:.08rem 0; }
+      #reportCard .rRow:first-of-type{ border-top:none; }
+      #reportCard .rTotal{ border-top:2px solid var(--line); margin-top:.15rem; padding-top:.2rem; font-size:.88rem; }
+
+      /* はじめのガイド（v6） */
+      #guideBar{ display:none; align-items:center; gap:.35rem; flex-wrap:wrap;
+        padding:.4rem .6rem; background:var(--panel2); border-bottom:2px solid var(--line); }
+      #guideBar.show{ display:flex; }
+      #guideBar .gTitle{ font-weight:800; font-size:.76rem; white-space:nowrap; }
+      .gStep{ font-size:.7rem; font-weight:800; padding:.22rem .55rem; border-radius:999px;
+        background:var(--panel); border:1.5px solid var(--line); color:var(--ink2); white-space:nowrap; }
+      .gStep.now{ border-color:var(--accent2); color:var(--ink); background:#fff3d1; box-shadow:0 0 0 2px rgba(242,168,29,.35); }
+      @media (prefers-color-scheme: dark){ .gStep.now{ background:#4a3a10; } }
+      .gStep.done{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      #guideClose{ margin-left:auto; border:1.5px solid var(--line); background:var(--panel); color:var(--ink2);
+        border-radius:999px; font-weight:800; font-size:.7rem; padding:.22rem .6rem; min-height:2rem; white-space:nowrap; }
+      #toolInfo{ font-size:.74rem; font-weight:700; line-height:1.6; color:var(--ink2);
+        background:var(--chip); border-radius:.6rem; padding:.45rem .6rem; margin:.2rem 0 .5rem; }
+      #toolInfo .warnTxt{ color:var(--danger); font-weight:800; }
+      #rankClose{ display:none; }
 
       /* Online bar */
       #onlineBar{ display:none; align-items:center; gap:.45rem; flex-wrap:wrap;
@@ -195,7 +227,11 @@
         align-items:center; justify-content:center; padding:1rem; }
       #modalWrap.show{ display:flex; }
       #modalBox{ background:var(--panel); color:var(--ink); border-radius:1.2rem; max-width:520px; width:100%;
-        max-height:86vh; overflow-y:auto; padding:1.1rem 1.2rem; box-shadow:var(--shadow); }
+        max-height:86vh; overflow-y:auto; padding:1.1rem 1.2rem; box-shadow:var(--shadow); position:relative; }
+      .modalX{ position:sticky; top:0; float:right; z-index:5; width:2.5rem; height:2.5rem; min-height:2.5rem;
+        border-radius:50%; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        font-weight:800; font-size:1rem; line-height:1; margin:-.3rem -.3rem .3rem .6rem; box-shadow:var(--shadow); }
+      .modalX:hover{ border-color:var(--danger); color:var(--danger); }
       #modalBox h2{ margin:.1rem 0 .6rem; font-size:1.25rem; }
       #modalBox p, #modalBox li{ font-size:.86rem; line-height:1.7; font-weight:600; }
       .draftGrid{ display:grid; gap:.55rem; }
@@ -209,7 +245,13 @@
         background:linear-gradient(180deg,#8ed081 0%, #57a773 55%, #2e7d4f 100%); color:#fff; padding:1.2rem .9rem 2rem; }
       @media (prefers-color-scheme: dark){ #titleScreen{ background:linear-gradient(180deg,#274d33,#17351f 60%,#0f2413); } }
       .titleInner{ max-width:560px; margin:0 auto; }
-      .gameTitle{ font-size:2.6rem; font-weight:800; text-align:center; margin:.4rem 0 0; text-shadow:0 3px 0 rgba(0,0,0,.18); letter-spacing:.03em; }
+      .gameTitle{ font-family:"Fredoka","M PLUS Rounded 1c",sans-serif; font-size:3.1rem; font-weight:700; text-align:center; margin:.4rem 0 0; letter-spacing:.02em; line-height:1.15; }
+      .gameTitle .gtEmoji{ filter:drop-shadow(0 3px 0 rgba(0,0,0,.18)); }
+      .gameTitle .gtText{
+        background:linear-gradient(92deg,#ffb03a 0%,#ff7a59 22%,#f2547d 42%,#43c474 62%,#2b9fd8 82%,#7a5fd0 100%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter:drop-shadow(0 2px 0 rgba(255,255,255,.85)) drop-shadow(0 4px 0 rgba(0,0,0,.16));
+      }
       .gameSub{ text-align:center; font-weight:800; opacity:.92; margin:.2rem 0 1rem; font-size:.92rem; }
       .titleCard{ background:rgba(255,255,255,.96); color:#22331f; border-radius:1.2rem; padding:1rem 1.1rem; margin-bottom:.8rem; box-shadow:0 8px 20px rgba(0,0,0,.2); }
       @media (prefers-color-scheme: dark){ .titleCard{ background:#1d2a1e; color:#e8f2e2; } }
@@ -242,7 +284,7 @@
         border-radius:999px; font-weight:800; font-size:.82rem; padding:.5rem .9rem; box-shadow:var(--shadow);
       }
       body.walk #btnWalkMode, body.walk #btnBuildMode, body.walk #rankToggle,
-      body.walk #btnNextDay, body.walk #plotCard, body.walk .sceneHint{ display:none !important; }
+      body.walk #btnNextDay, body.walk #plotCard, body.walk .sceneHint, body.walk #guideBar{ display:none !important; }
       body.walk #bottomPanel, body.walk #rankPanel{ display:none !important; }
       #walkUI{ position:absolute; inset:0; z-index:14; display:none; pointer-events:none; }
       body.walk #walkUI{ display:block; }
@@ -293,6 +335,8 @@
       }
 
       @media (max-width:760px){
+        #rankClose{ display:block; width:100%; margin-bottom:.5rem; border:2px solid var(--line); background:var(--panel2);
+          color:var(--ink); border-radius:.6rem; font-weight:800; font-size:.8rem; padding:.45rem; }
         #rankPanel{ position:absolute; right:0; top:0; bottom:0; display:none; box-shadow:var(--shadow); width:min(270px,82vw); }
         #rankPanel.open{ display:block; }
         #rankToggle{ display:block; position:absolute; right:.6rem; top:.6rem; z-index:13;
@@ -308,7 +352,9 @@
   <body>
     <header>
       <div class="logo">🦁 Yourtoppia <small>ユアトピア</small></div>
-      <span class="verchip">バージョン 5</span>
+      <span class="verchip">バージョン 6</span>
+      <button class="headBtn" id="btnHelpTop" type="button" title="あそびかた・ルール説明を開きます">❓ あそびかた</button>
+      <button class="headBtn" id="btnHome" type="button" title="タイトル画面に戻ります（確認が出ます）">🏠 タイトル</button>
       <div class="hud">
         <div class="stat"><small>DAY</small><span id="hudDay">-</span></div>
         <div class="stat"><small>季節・天気</small><span id="hudSeason">-</span></div>
@@ -328,6 +374,8 @@
       <button id="btnLeaveNet" type="button">🚪 退出</button>
       <div id="commLog"></div>
     </div>
+
+    <div id="guideBar"></div>
 
     <div id="main">
       <div id="sceneWrap">
@@ -352,7 +400,7 @@
           </div>
           <div id="walkCard"></div>
           <div id="dressPanel">
-            <h4>🎽 アバター着せ替え</h4>
+            <h4>🎽 アバター着せ替え <button class="miniBtn" id="dressClose" type="button" style="float:right">✖ 閉じる</button></h4>
             <div class="lbl">名前（頭上に表示されます）</div>
             <input id="wNameIn" maxlength="8" placeholder="名前（8文字まで）" />
             <div class="lbl">体の色</div>
@@ -368,6 +416,7 @@
         <button id="btnNextDay" type="button">🌅 次の日へ</button>
       </div>
       <aside id="rankPanel">
+        <button id="rankClose" type="button">✖ ランキングを閉じる</button>
         <h3>🏆 名声ランキング</h3>
         <div id="goalNote"></div>
         <div id="rankList"></div>
@@ -409,6 +458,7 @@
             柵で囲まれた場所が自動で「区画」になります。区画は園路に面していると来園者から見えます。
           </p>
           <div class="toolGrid" id="toolGrid"></div>
+          <div id="toolInfo"></div>
           <div id="floorPalWrap" style="display:none">
             <b style="font-size:.78rem">🎨 床材の種類</b>
             <div class="subPal" id="floorPal"></div>
@@ -444,8 +494,8 @@
     <!-- ===== Title screen ===== -->
     <div id="titleScreen">
       <div class="titleInner">
-        <div class="gameTitle">🦁 Yourtoppia</div>
-        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 5</span></p>
+        <div class="gameTitle"><span class="gtEmoji">🦁</span> <span class="gtText">Yourtoppia</span></div>
+        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 6</span></p>
 
         <div class="titleCard">
           <h3>🎯 あそびかた（かんたん）</h3>
@@ -487,7 +537,7 @@
 <script>
 "use strict";
 /* =========================================================
-   Yourtoppia バージョン 5
+   Yourtoppia バージョン 6
    自由建築の経営シミュ： グリッド建築＋区画自動検出＋設備・満足度
    ローグライク動物園経営： ソロ / PeerJS協力（ホスト権威型）
    v4追加： 来園者モード（お散歩モード）― アバターで園内を歩行、
@@ -495,9 +545,16 @@
    v5追加： 新動物「ラッコ」（水辺・レア／仰向けに浮かんで貝をコツコツ）、
    来園者を3Dキャラクター化（服・髪のバリエーション、眺める/座る/買い物行動、
    満足度吹き出し、人数は来園者数に連動・最大60体）
+   v6改修： UIの親切化＋フォント刷新（ゲームシステム・協力・セーブ仕様は不変）
+   ロゴはFredoka＋虹色グラデーション、日本語UIはM PLUS Rounded 1cに統一。
+   全モーダル/パネルに✖閉じる、ヘルプ常時表示、タイトルへ戻る導線、
+   画面外タップ/Escape/スマホの戻る操作で閉じられる。初回ガイド（ステップ式）、
+   購入・建築のコスト＆効果プレビューと赤字警告、放出・設備撤去の確認ダイアログ、
+   空状態の案内、日次レポートの収支内訳（色分け）、HUD数値の増減表示（▲▼）、
+   ランクアップ/日次サマリーのトースト通知。
    ========================================================= */
-const APP_VER = "5";
-const PEER_PREFIX = "yourtoppia-v5-";
+const APP_VER = "6";
+const PEER_PREFIX = "yourtoppia-v6-";
 
 /* ---------- データ ---------- */
 const HABITATS = {
@@ -657,7 +714,8 @@ const STAGE_NAMES = ["地方","全国","世界"];
 /* ---------- ゲーム状態 ---------- */
 let S = null;               // 共有ゲーム状態（ホスト/ソロが保持、ゲストはスナップショットで受信）
 const UI = { selEnc:-1, selCell:-1, placing:-1, tab:"shop", diff:"normal", dismissedReport:0,
-             buildMode:false, tool:"path", floorHab:"sav", facId:"toilet", movingId:null };
+             buildMode:false, tool:"path", floorHab:"sav", facId:"toilet", movingId:null,
+             prev:null, lastReportDay:0, guideOff:false };
 
 /* ---------- 来園者モード（v4）のクライアント側状態（共有状態Sには入れない） ---------- */
 const AV_COLORS = [0xe2543e, 0x3fa7dd, 0x43c474, 0xf2d13d, 0xff8ab0, 0xa04fd0, 0xf28c13, 0x2ec4b6];
@@ -678,7 +736,7 @@ const WALK = {
   avatar:null, remoteAvatar:null, remote:null,
   color:1, acc:1, name:"",
   phase:0, focus:null, photos:[],
-  netT:0, cardT:0, cardKey:"", emoteUntil:0,
+  netT:0, cardT:0, cardKey:"", cardClosedFor:null, emoteUntil:0,
 };
 
 function newState(diffKey, zooName){
@@ -1020,12 +1078,12 @@ function endDay(st){
   let visitors = Math.round(baseVisitors * (0.6 + sat/100 * 0.6));   // 満足度で来園者数が増減
   if (st.animals.length===0) visitors = 0;
   let incomeMul = 1 + (st.research.includes("vip") ? 0.3 : 0);
-  let income = Math.round(visitors * TICKET * incomeMul);
+  const ticketIncome = Math.round(visitors * TICKET * incomeMul);
   /* 設備の売上（飲食・お土産） */
   const fc = facCounts(st);
   const facIncome = Math.min(visitors, (fc.food||0) * 60) * 3 + Math.min(visitors, (fc.gift||0) * 45) * 4;
-  income += facIncome;
-  income += 25 * perkCount(st,"gold");
+  const goldIncome = 25 * perkCount(st,"gold");
+  const income = ticketIncome + facIncome + goldIncome;
   const upkeepMul = DIFFS[st.diff].upkeep * (st.research.includes("save")?0.8:1) * (1 - 0.15*perkCount(st,"food"));
   const upAnimals = Math.round(st.animals.reduce((s,a)=> s + SPECIES[a.sp].u * (a.baby?0.5:1), 0) * upkeepMul);
   let upFac = 0;
@@ -1110,7 +1168,7 @@ function endDay(st){
 
   const report = { day: st.day, visitors, income, upkeep, profit: income-upkeep, fameGain, rpGain,
                    appeal, weather: st.weather, season: season.n, event: evMsg, born: born.length,
-                   sat, facIncome };
+                   sat, facIncome, ticketIncome, goldIncome, upAnimals, upFac };
   st.lastReport = report;
   pushLog(st, "🌅 " + st.day + "日目： 来園者 " + visitors + "人 / 収入 " + income + "G / 維持費 -" + upkeep + "G / 名声 +" + fameGain);
 
@@ -2846,12 +2904,35 @@ function render(){
   const season = seasonOf(S), wth = WEATHERS[S.weather];
   $("#hudDay").textContent = S.day + "日目";
   $("#hudSeason").textContent = season.e + season.n + " " + wth.e + wth.n;
-  $("#hudMoney").textContent = S.money + " G";
+  /* 数値の増減を ▲+n / ▼-n で見せる（v6） */
+  const pv = UI.prev;
+  const dHtml = (cur, key)=>{
+    if (!pv || pv[key] == null || pv[key] === cur) return "";
+    const d = cur - pv[key];
+    return ' <span class="delta ' + (d > 0 ? "up" : "down") + '">' + (d > 0 ? "▲+" + d : "▼" + d) + "</span>";
+  };
+  $("#hudMoney").innerHTML = S.money + " G" + dHtml(S.money, "money");
   $("#hudMoney").parentElement.style.color = S.money < 150 ? "var(--danger)" : "";
-  $("#hudFame").textContent = S.fame;
+  $("#hudFame").innerHTML = S.fame + dHtml(S.fame, "fame");
   const rank = 1 + S.rivals.filter(r=>r.fame > S.fame).length;
   $("#hudRank").textContent = STAGE_NAMES[stageOf(S.fame)] + " " + rank + "位";
-  $("#hudRp").textContent = S.rp + " pt";
+  $("#hudRp").innerHTML = S.rp + " pt" + dHtml(S.rp, "rp");
+  /* ランクアップ・1位浮上・日次サマリーのトースト（v6） */
+  const stgNow = stageOf(S.fame);
+  if (pv){
+    if (pv.stage != null && stgNow > pv.stage) toast("🎉 ランクアップ！ " + STAGE_NAMES[stgNow] + "ランクに昇格したよ！", "gold");
+    if (pv.rank != null && pv.rank > 1 && rank === 1) toast("🏆 ランキング1位に浮上！ この調子で世界一ラインへ！", "gold");
+    if (S.lastReport && S.lastReport.day !== UI.lastReportDay){
+      UI.lastReportDay = S.lastReport.day;
+      const r0 = S.lastReport;
+      toast("🌅 " + r0.day + "日目おわり： 来園者 " + r0.visitors + "人 ／ 収支 " + (r0.profit >= 0 ? "+" : "") + r0.profit + "G ／ 名声 +" + r0.fameGain);
+      if (r0.event) toast("🎲 イベント： " + r0.event);
+      if (r0.born) toast("🐣 赤ちゃんが " + r0.born + "匹生まれた！", "gold");
+    }
+  } else if (S.lastReport){
+    UI.lastReportDay = S.lastReport.day;
+  }
+  UI.prev = { money: S.money, fame: S.fame, rp: S.rp, stage: stgNow, rank: rank };
   $("#hudSat").textContent = (S.sat != null ? S.sat : "-") + (S.sat != null ? " %" : "");
   $("#hudSat").parentElement.style.color = (S.sat != null && S.sat < 45) ? "var(--danger)" : "";
   document.title = "Yourtoppia｜" + S.zooName;
@@ -2884,7 +2965,47 @@ function render(){
     "研究： " + (S.research.length ? S.research.map(id=>RESEARCH.find(r=>r.id===id).n).join("、") : "なし");
 
   renderShop(); renderResearch(); renderLog(); renderEncCard(); renderEncList(); renderBuildTab();
+  renderGuide();
   syncThree();
+}
+
+/* ---------- はじめのガイド（v6）： ステップ達成でチェックが付く ---------- */
+const START_COUNTS = (()=>{ const g = starterGrid(); return {
+  path: g.filter(c=>cellT(c)===CT.PATH).length,
+  gate: g.filter(c=>cellT(c)===CT.GATE).length,
+  floor: g.filter(c=>cellF(c)>0).length,
+  fac: g.filter(c=>cellT(c)===CT.FAC).length,
+}; })();
+function guideSteps(){
+  const encs = computeEnclosures(S);
+  const cnt = (fn)=> S.grid.filter(fn).length;
+  return [
+    { t:"動物を迎える", done: S.animals.length >= 1, tip:"ショップで買って、区画1に入れてみよう" },
+    { t:"「次の日へ」を押す", done: S.day >= 2, tip:"来園者が来て、お金と名声が入るよ" },
+    { t:"園路を広げる", done: cnt(c=>cellT(c)===CT.PATH) > START_COUNTS.path, tip:"建築タブの「園路」で道を伸ばそう" },
+    { t:"柵で囲って区画を増やす", done: encs.length >= 2, tip:"柵でぐるっと囲うと自動で区画になるよ" },
+    { t:"新しい区画に門を付ける", done: cnt(c=>cellT(c)===CT.GATE) > START_COUNTS.gate, tip:"門がない区画には動物を入れられないよ" },
+    { t:"床材を塗る", done: cnt(c=>cellF(c)>0) > START_COUNTS.floor, tip:"床材の多数派が区画の生息地になるよ" },
+    { t:"設備を置く", done: cnt(c=>cellT(c)===CT.FAC) > START_COUNTS.fac, tip:"トイレやベンチで来園者の満足度アップ" },
+  ];
+}
+function renderGuide(){
+  const bar = $("#guideBar");
+  if (!bar || !S) return;
+  if (UI.guideOff || WALK.on){ bar.classList.remove("show"); return; }
+  const steps = guideSteps();
+  const doneN = steps.filter(s=>s.done).length;
+  const allDone = doneN === steps.length;
+  const nowIdx = steps.findIndex(s=>!s.done);
+  bar.innerHTML = '<span class="gTitle">' + (allDone ? "🎉 ガイド完了！" : "🌱 はじめのガイド（" + doneN + "/" + steps.length + "）") + "</span>" +
+    steps.map((s, i)=> '<span class="gStep' + (s.done ? " done" : i === nowIdx ? " now" : "") + '">' +
+      (s.done ? "✓ " : (i + 1) + ". ") + s.t + "</span>").join("") +
+    (allDone
+      ? '<span style="font-size:.72rem;font-weight:700">あとは自由に経営して、世界一を目指そう！</span>'
+      : '<span style="font-size:.72rem;font-weight:700">👉 つぎ： ' + escapeHtml(steps[nowIdx].tip) + "</span>") +
+    '<button id="guideClose" type="button">' + (allDone ? "✖ 閉じる" : "✖ ガイドを消す") + "</button>";
+  bar.classList.add("show");
+  bar.querySelector("#guideClose").addEventListener("click", ()=>{ UI.guideOff = true; renderGuide(); });
 }
 function encWarnings(enc){
   const w = [];
@@ -2953,6 +3074,24 @@ function renderBuildTab(){
   $("#toolGrid").querySelectorAll("[data-tool]").forEach(b=>{
     b.addEventListener("click", ()=>{ UI.tool = b.dataset.tool; if (!UI.buildMode) setBuildMode(true); renderBuildTab(); });
   });
+  /* 選択中ツールのコスト＆効果プレビュー（v6） */
+  const ti = $("#toolInfo");
+  if (ti){
+    let txt = "", cost = null;
+    if (UI.tool === "path"){ txt = "🛤️ <b>園路</b>： 来園者が歩く道。区画は園路に面していると動物を見てもらえて、魅力が下がりません。"; cost = BUILD_COSTS.path; }
+    else if (UI.tool === "fence"){ txt = "🚧 <b>柵</b>： ぐるっと囲うと内側が自動で「区画」になります。門も忘れずに。"; cost = BUILD_COSTS.fence; }
+    else if (UI.tool === "gate"){ txt = "🚪 <b>門</b>： 区画の入口。門が1つもない区画には動物を入れられません。柵の上に置くと門に替わります。"; cost = BUILD_COSTS.gate; }
+    else if (UI.tool === "floor"){ txt = "🎨 <b>床材（" + HABITATS[UI.floorHab].emoji + HABITATS[UI.floorHab].name + "）</b>： 区画内の多数派の床材が、その区画の生息地になります。動物の生息地と合うと幸福度＆魅力アップ。"; cost = BUILD_COSTS.floor; }
+    else if (UI.tool === "fac"){
+      const f = FACILITIES.find(x=>x.id===UI.facId);
+      txt = f.e + " <b>" + f.n + "</b>： " + f.d + "（設置 " + f.cost + "G ／ 維持費 " + f.up + "G/日）";
+      cost = f.cost;
+    }
+    else if (UI.tool === "demo"){ txt = "🧨 <b>撤去</b>： 無料で更地に戻せます。設備を含むときは確認が出ます。柵や門を壊すと区画が消えて動物が放浪するので注意。"; cost = 0; }
+    ti.innerHTML = txt + "<br>💰 所持金： <b>" + S.money + " G</b>" +
+      (cost != null && cost > 0 ? " ／ 1マス（1件） " + cost + "G" : "") +
+      (cost != null && cost > S.money ? ' <span class="warnTxt">⚠️ 資金が足りません</span>' : "");
+  }
   $("#floorPalWrap").style.display = UI.tool === "floor" ? "" : "none";
   $("#facPalWrap").style.display = UI.tool === "fac" ? "" : "none";
   if (UI.tool === "floor"){
@@ -3023,9 +3162,22 @@ function edApply(cell){
 }
 function edFlush(){
   if (edStroke && edStroke.list.length){
-    act({ k:"cells", tool: UI.tool, param: UI.tool === "floor" ? UI.floorHab : (UI.tool === "fac" ? UI.facId : null), list: edStroke.list });
+    flushCells(UI.tool, UI.tool === "floor" ? UI.floorHab : (UI.tool === "fac" ? UI.facId : null), edStroke.list);
   }
   edStroke = null; edLast = -1;
+}
+/* 建築の確定： 設備の撤去を含むときだけ確認ダイアログを出す（v6） */
+function flushCells(tool, param, list){
+  if (tool === "demo" && S){
+    const facCells = list.filter(pt => cellT(S.grid[pt[1] * GW + pt[0]]) === CT.FAC);
+    if (facCells.length){
+      showConfirm("🧨 設備の撤去",
+        "設備 <b>" + facCells.length + "件</b> が撤去範囲に含まれています。<br>撤去は無料ですが、建て直すには設置費用がかかります。本当に撤去しますか？",
+        "撤去する", ()=> act({ k:"cells", tool: tool, param: param, list: list }));
+      return;
+    }
+  }
+  act({ k:"cells", tool: tool, param: param, list: list });
 }
 
 /* ---------- 建築モード切替＆3Dなぞり塗り ---------- */
@@ -3063,7 +3215,7 @@ function paintStrokeMove(e){
 }
 function paintStrokeEnd(){
   if (paintStroke && paintStroke.list.length){
-    act({ k:"cells", tool: UI.tool, param: UI.tool === "floor" ? UI.floorHab : (UI.tool === "fac" ? UI.facId : null), list: paintStroke.list });
+    flushCells(UI.tool, UI.tool === "floor" ? UI.floorHab : (UI.tool === "fac" ? UI.facId : null), paintStroke.list);
   }
   paintStroke = null; paintLast = -1;
 }
@@ -3072,16 +3224,31 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<
 function renderShop(){
   const g = $("#shopGrid");
   if (!S.shop.length){
-    g.innerHTML = '<p style="font-weight:700;color:var(--ink2)">本日の動物は売り切れです。入れ替えするか明日を待とう。</p>';
+    g.innerHTML = '<p style="font-weight:700;color:var(--ink2)">本日の動物は売り切れです😌<br>「🎲 入れ替え（' + REROLL_COST + 'G）」で新しい動物を呼ぶか、「🌅 次の日へ」で明日を待とう。</p>';
   } else {
+    const encs = computeEnclosures(S);
+    const validEncs = encs.filter(e=>e.valid);
     g.innerHTML = S.shop.map((spIdx, i)=>{
       const sp = SPECIES[spIdx], hab = HABITATS[sp.h];
       const afford = S.money >= sp.c;
+      /* 入れ先のプレビュー： 相性のいい空き区画があるか（v6） */
+      let hint = "";
+      if (!validEncs.length){
+        hint = '<br><span class="hintNg">⚠️ 門のある区画がありません（建築タブで柵＋門を作ろう）</span>';
+      } else {
+        const match = validEncs.find(e=> e.hab === sp.h && animalsInEnc(S, e).length < encCapacity(S, e));
+        const anyFree = validEncs.find(e=> animalsInEnc(S, e).length < encCapacity(S, e));
+        if (match) hint = '<br><span class="hintOk">◎ 区画' + match.num + '（' + hab.name + '）に空きあり・相性バッチリ</span>';
+        else if (!anyFree) hint = '<br><span class="hintNg">⚠️ 区画が全部満員です（広げるか新しく作ろう）</span>';
+        else hint = '<br><span class="hintOk">○ 入れられる区画があります</span>';
+      }
       return '<div class="card"><span class="rar r' + sp.r + '">' + RARITY[sp.r].star + " " + RARITY[sp.r].name + '</span>' +
         '<div class="emoji">' + sp.e + '</div><div class="nm">' + sp.n + '</div>' +
-        '<div class="meta">' + hab.emoji + hab.name + '向き ／ 魅力 ' + sp.a + '<br>維持費 ' + sp.u + 'G/日</div>' +
-        '<button class="buyBtn' + (UI.placing===i ? " placing":"") + '" data-buy="' + i + '" ' + (afford?"":"disabled") + '>' +
-        (UI.placing===i ? "📍 入れる区画を選んで…" : "購入 " + sp.c + "G") + '</button></div>';
+        '<div class="meta">' + hab.emoji + hab.name + '向き ／ 魅力 ' + sp.a + '<br>維持費 ' + sp.u + 'G/日 ／ 買うと残り ' + (S.money - sp.c) + 'G' + hint + '</div>' +
+        '<button class="buyBtn' + (UI.placing===i ? " placing":"") + '" data-buy="' + i + '" ' + (afford?"":"disabled") +
+        (afford ? "" : ' title="資金があと ' + (sp.c - S.money) + 'G 足りません"') + '>' +
+        (UI.placing===i ? "📍 入れる区画を選んで…" : "購入 " + sp.c + "G") + '</button>' +
+        (afford ? "" : '<div class="meta hintNg" style="margin-top:.25rem">資金があと ' + (sp.c - S.money) + 'G 足りません</div>') + '</div>';
     }).join("");
   }
   g.querySelectorAll("[data-buy]").forEach(b=>{
@@ -3092,17 +3259,23 @@ function renderShop(){
       renderShop(); renderEncCard();
     });
   });
-  $("#btnReroll").disabled = S.money < REROLL_COST;
+  const rr = $("#btnReroll");
+  rr.disabled = S.money < REROLL_COST;
+  rr.title = S.money < REROLL_COST ? "資金が足りません（" + REROLL_COST + "G必要）" : "ショップの動物をランダムに入れ替えます";
 }
 function renderResearch(){
+  const allDone = S.research.length >= RESEARCH.length;
   $("#resGrid").innerHTML = RESEARCH.map(r=>{
     const done = S.research.includes(r.id);
+    const short = r.cost - S.rp;
     return '<div class="resCard' + (done?" done":"") + '"><div class="nm">' + r.n + '</div>' +
       '<div class="ds">' + r.d + '</div>' +
       (done ? '<span class="stageBadge nation">研究済み ✓</span>'
-            : '<button class="miniBtn go" data-res="' + r.id + '" ' + (S.rp>=r.cost?"":"disabled") + '>研究する（' + r.cost + 'pt）</button>') +
+            : '<button class="miniBtn go" data-res="' + r.id + '" ' + (S.rp>=r.cost?"":"disabled") +
+              (S.rp>=r.cost ? "" : ' title="研究ポイントがあと ' + short + 'pt 足りません"') + '>研究する（' + r.cost + 'pt）</button>' +
+              (S.rp>=r.cost ? "" : '<div class="ds" style="color:var(--danger);font-weight:800;min-height:0;margin-top:.25rem">あと ' + short + 'pt で研究できます（ptは毎日もらえます）</div>')) +
       '</div>';
-  }).join("");
+  }).join("") + (allDone ? '<p style="font-weight:800;font-size:.82rem">🎉 全ての研究が完了しました！ 園は最高レベルです。</p>' : "");
   $("#resGrid").querySelectorAll("[data-res]").forEach(b=>{
     b.addEventListener("click", ()=> act({ k:"research", id: b.dataset.res }));
   });
@@ -3112,13 +3285,27 @@ function renderLog(){
   if (S.lastReport){
     const r = S.lastReport;
     rc.style.display = "block";
-    rc.innerHTML = "📊 <b>" + r.day + "日目のレポート</b>（" + r.season + "・" + WEATHERS[r.weather].n + "）<br>" +
-      "来園者 " + r.visitors + "人 ／ 収入 +" + r.income + "G ／ 維持費 -" + r.upkeep + "G ／ <b>" +
-      (r.profit>=0 ? "+" : "") + r.profit + "G</b><br>名声 +" + r.fameGain + " ／ 研究pt +" + r.rpGain +
-      " ／ 総魅力 " + r.appeal +
-      (r.sat != null ? "<br>😊 来園者満足度 " + r.sat + "%" + (r.facIncome ? " ／ 飲食・土産の売上 +" + r.facIncome + "G" : "") +
-        (r.sat < 45 ? "<br>⚠️ 満足度が低め…トイレ・レストラン・ベンチ・ゴミ箱を増やそう" : "") : "") +
-      (r.event ? "<br>🎲 " + r.event : "") + (r.born ? "<br>🐣 赤ちゃん " + r.born + "匹誕生！" : "");
+    /* 収支の内訳を色分けで分かりやすく（v6）。旧セーブ互換のため無い項目は概算表示しない */
+    const ti = r.ticketIncome != null ? r.ticketIncome : r.income - (r.facIncome || 0) - (r.goldIncome || 0);
+    const gi = r.goldIncome || 0;
+    const ua = r.upAnimals != null ? r.upAnimals : r.upkeep;
+    const uf = r.upFac != null ? r.upFac : 0;
+    rc.innerHTML = "📊 <b>" + r.day + "日目のレポート</b>（" + r.season + "・" + WEATHERS[r.weather].n + "）" +
+      '<div class="rRow"><span>🧑‍🤝‍🧑 来園者</span><span>' + r.visitors + "人" +
+      (r.sat != null ? " ／ 😊満足度 " + r.sat + "%" : "") + "</span></div>" +
+      '<div class="rRow"><span>🎟️ 入園料</span><span class="pos">+' + ti + " G</span></div>" +
+      ((r.facIncome || 0) > 0 ? '<div class="rRow"><span>🍔 設備売上（飲食・お土産）</span><span class="pos">+' + r.facIncome + " G</span></div>" : "") +
+      (gi > 0 ? '<div class="rRow"><span>🥚 副収入（パーク）</span><span class="pos">+' + gi + " G</span></div>" : "") +
+      '<div class="rRow"><span>🍖 動物の餌代・維持費</span><span class="neg">-' + ua + " G</span></div>" +
+      (uf > 0 ? '<div class="rRow"><span>🏠 設備の維持費</span><span class="neg">-' + uf + " G</span></div>" : "") +
+      '<div class="rRow rTotal"><span>💰 1日の収支</span><span class="' + (r.profit >= 0 ? "pos" : "neg") + '">' +
+      (r.profit >= 0 ? "+" : "") + r.profit + " G</span></div>" +
+      '<div style="margin-top:.25rem">⭐ 名声 <span class="pos">+' + r.fameGain + '</span> ／ 🔬 研究pt <span class="pos">+' + r.rpGain + "</span> ／ ✨ 総魅力 " + r.appeal + "</div>" +
+      (r.sat != null && r.sat < 45 ? '<div style="color:var(--danger);font-weight:800">⚠️ 満足度が低め…トイレ・レストラン・ベンチ・ゴミ箱を増やそう</div>' : "") +
+      (r.event ? "<div>🎲 " + escapeHtml(r.event) + "</div>" : "") + (r.born ? "<div>🐣 赤ちゃん " + r.born + "匹誕生！</div>" : "");
+  } else {
+    rc.style.display = "block";
+    rc.innerHTML = "📊 <b>日次レポート</b><br>まだレポートがありません。動物を迎えて「🌅 次の日へ」を押すと、1日の収支の内訳がここに出ます。";
   }
   $("#logList").innerHTML = S.log.map(l =>
     '<div><span class="d">' + l.day + '日目</span> <span class="' + l.cls + '">' + escapeHtml(l.msg) + '</span></div>'
@@ -3219,7 +3406,16 @@ function renderEncCard(){
     b.addEventListener("click", ()=> act({ k:"heal", id: b.dataset.heal }));
   });
   card.querySelectorAll("[data-sell]").forEach(b=>{
-    b.addEventListener("click", ()=> act({ k:"sell", id: b.dataset.sell }));
+    b.addEventListener("click", ()=>{
+      const an = S.animals.find(x=>x.id === b.dataset.sell);
+      if (!an) return;
+      const sp = SPECIES[an.sp];
+      const price = Math.floor(sp.c * (an.baby ? 0.25 : 0.5));
+      showConfirm("🐾 放出の確認",
+        sp.e + " <b>" + sp.n + "</b>" + (an.baby ? "（赤ちゃん）" : "") + " を他の園へ放出しますか？<br>" +
+        price + "G が戻りますが、<b>放出したら元には戻せません</b>。",
+        "放出する", ()=> act({ k:"sell", id: an.id }));
+    });
   });
   card.querySelectorAll("[data-move]").forEach(b=>{
     b.addEventListener("click", ()=>{
@@ -3237,9 +3433,56 @@ function renderEncCard(){
   card.querySelector("#pcClose").addEventListener("click", ()=>{ UI.selEnc = -1; UI.selCell = -1; render(); });
 }
 
-/* ---------- モーダル ---------- */
-function showModal(html){ $("#modalBox").innerHTML = html; $("#modalWrap").classList.add("show"); }
-function hideModal(){ $("#modalWrap").classList.remove("show"); }
+/* ---------- モーダル（v6： ✖閉じる／画面外タップ／Escape／スマホの戻る操作で閉じられる） ---------- */
+const CLOSABLE_KINDS = ["help", "album", "confirm"];
+let layerPushed = false, suppressPop = false;
+function modalKind(){ return $("#modalBox").dataset.kind || ""; }
+function isClosableModal(){ return CLOSABLE_KINDS.indexOf(modalKind()) >= 0; }
+function pushLayer(){
+  try { history.pushState({ ytLayer: 1 }, ""); layerPushed = true; } catch(e){}
+}
+function hideModalCore(){ $("#modalWrap").classList.remove("show"); }
+function hideModal(){
+  hideModalCore();
+  if (layerPushed){
+    layerPushed = false; suppressPop = true;
+    try { history.back(); } catch(e){}
+  }
+}
+function showModal(html){
+  const wasShown = $("#modalWrap").classList.contains("show");
+  $("#modalBox").innerHTML = html;
+  if (isClosableModal()){
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "modalX"; x.textContent = "✖";
+    x.setAttribute("aria-label", "閉じる");
+    x.addEventListener("click", hideModal);
+    $("#modalBox").prepend(x);
+    if (!wasShown) pushLayer();
+  }
+  $("#modalWrap").classList.add("show");
+}
+/* 確認ダイアログ（取り消せない操作の前に出す） */
+let confirmCb = null;
+function showConfirm(title, bodyHtml, okLabel, cb){
+  $("#modalBox").dataset.kind = "confirm";
+  confirmCb = cb;
+  showModal("<h2>" + title + "</h2><p>" + bodyHtml + "</p>" +
+    '<div style="display:flex;gap:.5rem;margin-top:.9rem">' +
+    '<button class="bigBtn ghost" id="cfCancel" type="button" style="flex:1;margin-top:0">やめる</button>' +
+    '<button class="bigBtn green" id="cfOk" type="button" style="flex:1;margin-top:0">' + okLabel + "</button></div>");
+  $("#cfCancel").addEventListener("click", hideModal);
+  $("#cfOk").addEventListener("click", ()=>{ const f = confirmCb; confirmCb = null; hideModal(); if (f) f(); });
+}
+/* スマホの戻る操作： 開いているパネルから順に閉じる */
+window.addEventListener("popstate", ()=>{
+  if (suppressPop){ suppressPop = false; return; }
+  layerPushed = false;
+  if ($("#modalWrap").classList.contains("show") && isClosableModal()){ hideModalCore(); return; }
+  if ($("#dressPanel").classList.contains("show")){ $("#dressPanel").classList.remove("show"); return; }
+  if (UI.selEnc >= 0 || UI.selCell >= 0){ UI.selEnc = -1; UI.selCell = -1; if (S) render(); return; }
+  if ($("#rankPanel").classList.contains("open")){ $("#rankPanel").classList.remove("open"); }
+});
 function hideModalIfDraft(){
   if (S && S.draftChoices) return;
   if ($("#modalBox").dataset.kind === "draft") hideModal();
@@ -3291,7 +3534,8 @@ function showHelp(){
     "<p><b>3D操作：</b> ドラッグで回転、ピンチ／ホイールでズーム、区画タップで詳細表示。建築モード中はドラッグでなぞって配置できます。</p>" +
     "<p><b>🚶 来園者モード（バージョン4）：</b> 「🚶 来園者モード」ボタンで、自分のアバターで作った園の中をお散歩できます（歩けるのは園路と入口広場だけ。柵の中には入れません）。移動は左下スティック／PCはWASD・矢印キー、カメラはドラッグ、三人称⇔一人称は「👀」ボタン（PCはCキー）。🎽着せ替えで体の色・アクセサリー・名前を変えられます。動物の区画に近づくと情報カード（種類・幸福度・ひとこと）が出て、「🔍 近づいて見る」でカメラが寄り、「📸 写真」でその場面をアルバムに保存（画像のダウンロードも可）。散歩中も経営は続き、「🌅 次の日へ」も押せます。⏸ボタンで園の動きだけ一時停止もできます。</p>" +
     "<p><b>🤝 2人でお散歩：</b> オンライン協力中は2人とも来園者モードに入れて、お互いのアバター（名前ラベルつき）が相手の画面にも表示されます。一緒に園を回って、👋などのエモートを送り合おう！</p>" +
-    '<button class="bigBtn green" id="helpClose">閉じる</button>');
+    "<p><b>💡 困ったときは：</b> この説明は画面上の「❓ あそびかた」ボタンからいつでも開けます。開いた画面は「✖」ボタン、画面の外側タップ、スマホの戻る操作でも閉じられます。タイトルに戻りたいときは「🏠 タイトル」ボタンから（確認が出ます）。</p>" +
+    '<button class="bigBtn green" id="helpClose">✖ 閉じる</button>');
   $("#helpClose").addEventListener("click", hideModal);
 }
 
@@ -3566,13 +3810,16 @@ function updateWalkCard(force){
   if (!WALK.on){ card.style.display = "none"; return; }
   const enc = nearestWalkEnc();
   const key = enc ? enc.key + ":" + S.day : "none";
+  if (WALK.cardClosedFor && WALK.cardClosedFor !== key) WALK.cardClosedFor = null;
   if (!force && key === WALK.cardKey) return;
   WALK.cardKey = key;
   if (!enc){ card.style.display = "none"; return; }
+  if (WALK.cardClosedFor === key){ card.style.display = "none"; return; }
   const mates = animalsInEnc(S, enc);
   const near = mates[0];
   const sp = SPECIES[near.sp];
-  card.innerHTML = "<h4>" + sp.e + " " + sp.n + (near.baby ? " 👶" : "") + " が近くにいるよ</h4>" +
+  card.innerHTML = '<button class="miniBtn" id="wcClose" type="button" style="float:right">✖</button>' +
+    "<h4>" + sp.e + " " + sp.n + (near.baby ? " 👶" : "") + " が近くにいるよ</h4>" +
     '<div class="sub">📍 区画' + enc.num + "（" + (enc.hab ? HABITATS[enc.hab].emoji + HABITATS[enc.hab].name : "床材なし") + "）／ " +
     RARITY[sp.r].star + " " + RARITY[sp.r].name + " ／ この区画には " + mates.length + "匹</div>" +
     '<div class="sub">😊 幸福度 ' + Math.round(near.happy) + " ／ ❤️ 健康 " + Math.round(near.health) +
@@ -3581,6 +3828,10 @@ function updateWalkCard(force){
     '<div class="rowBtns"><button class="miniBtn go" id="wcFocus" type="button">🔍 近づいて見る</button>' +
     '<button class="miniBtn" id="wcPhoto" type="button">📸 写真を撮る</button></div>';
   card.style.display = "block";
+  card.querySelector("#wcClose").addEventListener("click", ()=>{
+    WALK.cardClosedFor = key;
+    card.style.display = "none";
+  });
   card.querySelector("#wcFocus").addEventListener("click", ()=>{
     WALK.focus = near.id;
     toast("🔍 " + sp.n + " に寄ってみたよ（動くと通常カメラに戻ります）");
@@ -3620,7 +3871,7 @@ function showAlbum(){
     (WALK.photos.length
       ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">' + items + "</div>"
       : "<p>まだ写真がありません。お散歩中に「📸 写真」ボタンで撮ってみよう！</p>") +
-    '<button class="bigBtn green" id="albumClose" type="button" style="margin-top:.8rem">閉じる</button>');
+    '<button class="bigBtn green" id="albumClose" type="button" style="margin-top:.8rem">✖ 閉じる</button>');
   $("#albumClose").addEventListener("click", hideModal);
 }
 /* ---------- エモート＆アバター同期 ---------- */
@@ -3923,6 +4174,15 @@ $("#btnSolo").addEventListener("click", ()=>{
 $("#btnHost").addEventListener("click", startHost);
 $("#btnJoin").addEventListener("click", ()=> startGuest($("#joinCodeIn").value));
 $("#btnHelp").addEventListener("click", showHelp);
+$("#btnHelpTop").addEventListener("click", showHelp);
+$("#btnHome").addEventListener("click", ()=>{
+  if (!S){ return; }
+  showConfirm("🏠 タイトルに戻りますか？",
+    "進行中のゲームはリセットされます（ベスト記録は残ります）。オンライン協力中の場合は接続も切れます。",
+    "タイトルに戻る", ()=> location.reload());
+});
+$("#rankClose").addEventListener("click", ()=> $("#rankPanel").classList.remove("open"));
+$("#dressClose").addEventListener("click", ()=> $("#dressPanel").classList.remove("show"));
 $("#btnReroll").addEventListener("click", ()=> act({ k:"reroll" }));
 $("#btnBuildMode").addEventListener("click", ()=>{
   setBuildMode(!UI.buildMode);
@@ -3978,7 +4238,13 @@ $("#btnResync").addEventListener("click", ()=>{
 });
 $("#btnCommLog").addEventListener("click", ()=> $("#commLog").classList.toggle("show"));
 $("#btnLeaveNet").addEventListener("click", ()=> location.reload());
-$("#modalWrap").addEventListener("click", (e)=>{ if (e.target === $("#modalWrap") && $("#modalBox").dataset.kind === "help") hideModal(); });
+$("#modalWrap").addEventListener("click", (e)=>{ if (e.target === $("#modalWrap") && isClosableModal()) hideModal(); });
+window.addEventListener("keydown", (e)=>{
+  if (e.key !== "Escape") return;
+  if ($("#modalWrap").classList.contains("show") && isClosableModal()){ hideModal(); return; }
+  if ($("#dressPanel").classList.contains("show")){ $("#dressPanel").classList.remove("show"); return; }
+  if (UI.selEnc >= 0 || UI.selCell >= 0){ UI.selEnc = -1; UI.selCell = -1; if (S) render(); }
+});
 renderBest();
 </script>
 </body>

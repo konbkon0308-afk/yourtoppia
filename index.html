@@ -235,6 +235,63 @@
       .toast{ background:rgba(20,35,18,.92); color:#fff; font-weight:800; font-size:.82rem; padding:.5rem .9rem; border-radius:999px; box-shadow:var(--shadow); text-align:center; }
       .toast.bad{ background:rgba(140,30,20,.93); } .toast.gold{ background:rgba(160,110,0,.95); }
 
+      /* ===== 来園者モード（v4） ===== */
+      #btnWalkMode{
+        position:absolute; left:.6rem; top:3.35rem; z-index:12;
+        background:var(--panel); border:2px solid var(--accent); color:var(--ink);
+        border-radius:999px; font-weight:800; font-size:.82rem; padding:.5rem .9rem; box-shadow:var(--shadow);
+      }
+      body.walk #btnWalkMode, body.walk #btnBuildMode, body.walk #rankToggle,
+      body.walk #btnNextDay, body.walk #plotCard, body.walk .sceneHint{ display:none !important; }
+      body.walk #bottomPanel, body.walk #rankPanel{ display:none !important; }
+      #walkUI{ position:absolute; inset:0; z-index:14; display:none; pointer-events:none; }
+      body.walk #walkUI{ display:block; }
+      #walkTop{ position:absolute; left:.6rem; top:.6rem; display:flex; gap:.4rem; flex-wrap:wrap; max-width:70vw; }
+      .wchip{ background:rgba(20,35,18,.78); color:#fff; font-weight:800; font-size:.74rem;
+        padding:.35rem .65rem; border-radius:999px; }
+      .wchip.partner{ background:rgba(46,158,91,.85); }
+      #walkBtns{ position:absolute; right:.6rem; top:.6rem; display:flex; gap:.35rem; flex-wrap:wrap; justify-content:flex-end; max-width:62vw; }
+      .wbtn{ pointer-events:auto; background:var(--panel); border:2px solid var(--line); color:var(--ink);
+        border-radius:999px; font-weight:800; font-size:.76rem; padding:.45rem .7rem; box-shadow:var(--shadow); }
+      .wbtn.exit{ background:var(--accent); color:#fff; border-color:var(--accent); }
+      .wbtn.on{ background:var(--accent2); color:#3a2a00; border-color:var(--accent2); }
+      #walkCard{ position:absolute; left:50%; transform:translateX(-50%); top:3.3rem; width:min(330px, 88vw);
+        background:var(--panel); border:2px solid var(--accent2); border-radius:1rem; box-shadow:var(--shadow);
+        padding:.55rem .7rem; display:none; pointer-events:auto; max-height:46%; overflow-y:auto; }
+      #walkCard h4{ margin:0 0 .25rem; font-size:.92rem; }
+      #walkCard .sub{ font-size:.72rem; color:var(--ink2); font-weight:700; line-height:1.5; }
+      #walkCard .comment{ font-size:.8rem; font-weight:700; background:var(--chip); border-radius:.6rem; padding:.35rem .5rem; margin-top:.35rem; }
+      #joy{ position:absolute; left:1rem; bottom:1.1rem; width:118px; height:118px; border-radius:50%;
+        background:rgba(20,35,18,.30); border:2px solid rgba(255,255,255,.6); pointer-events:auto; touch-action:none; }
+      #joyKnob{ position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%;
+        background:rgba(255,255,255,.88); transform:translate(-50%,-50%); box-shadow:0 3px 8px rgba(0,0,0,.3); pointer-events:none; }
+      #emoteBar{ position:absolute; right:.7rem; bottom:1.1rem; display:flex; gap:.4rem; pointer-events:auto; }
+      .emoBtn{ width:2.9rem; height:2.9rem; border-radius:50%; border:2px solid rgba(255,255,255,.6);
+        background:rgba(20,35,18,.45); font-size:1.25rem; padding:0; }
+      .emoBtn:active{ transform:scale(.92); }
+      #dressPanel{ position:absolute; right:.6rem; top:6.4rem; width:min(250px, 78vw); display:none;
+        background:var(--panel); border:2px solid var(--line); border-radius:1rem; box-shadow:var(--shadow);
+        padding:.6rem .7rem; pointer-events:auto; }
+      #dressPanel.show{ display:block; }
+      #dressPanel h4{ margin:.1rem 0 .4rem; font-size:.88rem; }
+      #dressPanel .lbl{ font-size:.72rem; font-weight:800; color:var(--ink2); margin:.5rem 0 .25rem; }
+      .swRow{ display:flex; gap:.35rem; flex-wrap:wrap; }
+      .swBtn{ width:2rem; height:2rem; border-radius:50%; border:3px solid transparent; padding:0; }
+      .swBtn.on{ border-color:var(--accent2); box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--accent2); }
+      .accBtn{ border:2px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:.6rem;
+        font-weight:800; font-size:.74rem; padding:.35rem .5rem; }
+      .accBtn.on{ border-color:var(--accent2); background:#fff3d1; }
+      @media (prefers-color-scheme: dark){ .accBtn.on{ background:#4a3a10; } }
+      #wNameIn{ width:100%; padding:.45rem .55rem; border:2px solid var(--line); border-radius:.6rem;
+        font-size:.9rem; font-weight:700; background:var(--panel); color:var(--ink); }
+      #walkFlash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .45s; }
+      #walkFlash.go{ opacity:.92; transition:opacity .03s; }
+      @media (max-width:760px){
+        #walkCard{ top:auto; bottom:9.4rem; }
+        #dressPanel{ top:auto; bottom:9.4rem; }
+        #walkTop{ max-width:52vw; }
+      }
+
       @media (max-width:760px){
         #rankPanel{ position:absolute; right:0; top:0; bottom:0; display:none; box-shadow:var(--shadow); width:min(270px,82vw); }
         #rankPanel.open{ display:block; }
@@ -251,7 +308,7 @@
   <body>
     <header>
       <div class="logo">🦁 Yourtoppia <small>ユアトピア</small></div>
-      <span class="verchip">バージョン 3</span>
+      <span class="verchip">バージョン 5</span>
       <div class="hud">
         <div class="stat"><small>DAY</small><span id="hudDay">-</span></div>
         <div class="stat"><small>季節・天気</small><span id="hudSeason">-</span></div>
@@ -277,7 +334,36 @@
         <div id="gl"></div>
         <button id="rankToggle" type="button">🏆 ランキング</button>
         <button id="btnBuildMode" type="button">🏗️ 建築モード</button>
+        <button id="btnWalkMode" type="button">🚶 来園者モード</button>
         <div id="plotCard"></div>
+        <div id="walkUI">
+          <div id="walkTop">
+            <span class="wchip">🚶 来園者モードでお散歩中</span>
+            <span class="wchip partner" id="walkPartner" style="display:none"></span>
+          </div>
+          <div id="walkBtns">
+            <button class="wbtn" id="wBtnView" type="button">👀 三人称</button>
+            <button class="wbtn" id="wBtnPhoto" type="button">📸 写真</button>
+            <button class="wbtn" id="wBtnAlbum" type="button">🖼️ アルバム</button>
+            <button class="wbtn" id="wBtnDress" type="button">🎽 着せ替え</button>
+            <button class="wbtn" id="wBtnPause" type="button">⏸ 止める</button>
+            <button class="wbtn" id="wBtnDay" type="button">🌅 次の日へ</button>
+            <button class="wbtn exit" id="wBtnExit" type="button">🏠 経営に戻る</button>
+          </div>
+          <div id="walkCard"></div>
+          <div id="dressPanel">
+            <h4>🎽 アバター着せ替え</h4>
+            <div class="lbl">名前（頭上に表示されます）</div>
+            <input id="wNameIn" maxlength="8" placeholder="名前（8文字まで）" />
+            <div class="lbl">体の色</div>
+            <div class="swRow" id="wColorRow"></div>
+            <div class="lbl">アクセサリー</div>
+            <div class="swRow" id="wAccRow"></div>
+          </div>
+          <div id="joy"><div id="joyKnob"></div></div>
+          <div id="emoteBar"></div>
+          <div id="walkFlash"></div>
+        </div>
         <div class="sceneHint" id="sceneHint">ドラッグ： 回転 ／ ピンチ・ホイール: ズーム ／ 区画タップ: 詳細</div>
         <button id="btnNextDay" type="button">🌅 次の日へ</button>
       </div>
@@ -359,13 +445,14 @@
     <div id="titleScreen">
       <div class="titleInner">
         <div class="gameTitle">🦁 Yourtoppia</div>
-        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 3</span></p>
+        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 5</span></p>
 
         <div class="titleCard">
           <h3>🎯 あそびかた（かんたん）</h3>
           <p>① 建築タブで<b>園路を引き、柵で囲って門を付け、床材を塗って</b>自分だけの区画を作る → ② ショップで動物を買って区画に放す → ③ トイレやレストランなどの設備で来園者を満足させる → ④「次の日へ」で来園者が来てお金と名声が入る。</p>
           <p>名声ランキングは <b>地方 → 全国 → 世界</b> の3段階。ライバル園3つを抜いて、<b>世界一ライン</b>を先に超えたらクリア！ 資金がマイナスになると<b>倒産でゲームオーバー</b>。</p>
           <p>動物の幸福度・健康、相性ボーナス、繁殖、研究、季節と天気、数日ごとのパーク3択…やり込み要素たっぷり。詳しくは下の「ルール説明」へ。</p>
+          <p>🆕 <b>来園者モード</b>： 作った園をアバターでお散歩できるよ（着せ替え・写真撮影つき）。協力プレイならパートナーと2人で一緒に園を回れます🚶🚶</p>
           <button class="bigBtn ghost" id="btnHelp" type="button">📖 ルール説明をみる</button>
         </div>
 
@@ -400,12 +487,17 @@
 <script>
 "use strict";
 /* =========================================================
-   Yourtoppia バージョン 3
+   Yourtoppia バージョン 5
    自由建築の経営シミュ： グリッド建築＋区画自動検出＋設備・満足度
    ローグライク動物園経営： ソロ / PeerJS協力（ホスト権威型）
+   v4追加： 来園者モード（お散歩モード）― アバターで園内を歩行、
+   着せ替え・動物カード・写真アルバム・協力時はアバター＆エモート同期
+   v5追加： 新動物「ラッコ」（水辺・レア／仰向けに浮かんで貝をコツコツ）、
+   来園者を3Dキャラクター化（服・髪のバリエーション、眺める/座る/買い物行動、
+   満足度吹き出し、人数は来園者数に連動・最大60体）
    ========================================================= */
-const APP_VER = "3";
-const PEER_PREFIX = "yourtoppia-v3-";
+const APP_VER = "5";
+const PEER_PREFIX = "yourtoppia-v5-";
 
 /* ---------- データ ---------- */
 const HABITATS = {
@@ -446,6 +538,7 @@ const SPECIES = [
   {n:"カメ",            e:"🐢", h:"water", r:0, c:90,  a:13, u:3},
   {n:"カワウソ",        e:"🦦", h:"water", r:1, c:250, a:30, u:7},
   {n:"フラミンゴ",      e:"🦩", h:"water", r:1, c:270, a:33, u:8},
+  {n:"ラッコ",          e:"🦦", h:"water", r:1, c:260, a:31, u:8},
   {n:"カバ",            e:"🦛", h:"water", r:2, c:520, a:60, u:16},
   {n:"ワニ",            e:"🐊", h:"water", r:2, c:500, a:58, u:15},
   {n:"水龍",            e:"🐉", h:"water", r:3, c:1050,a:135,u:28},
@@ -565,6 +658,28 @@ const STAGE_NAMES = ["地方","全国","世界"];
 let S = null;               // 共有ゲーム状態（ホスト/ソロが保持、ゲストはスナップショットで受信）
 const UI = { selEnc:-1, selCell:-1, placing:-1, tab:"shop", diff:"normal", dismissedReport:0,
              buildMode:false, tool:"path", floorHab:"sav", facId:"toilet", movingId:null };
+
+/* ---------- 来園者モード（v4）のクライアント側状態（共有状態Sには入れない） ---------- */
+const AV_COLORS = [0xe2543e, 0x3fa7dd, 0x43c474, 0xf2d13d, 0xff8ab0, 0xa04fd0, 0xf28c13, 0x2ec4b6];
+const AV_ACCS = [
+  { id:"none",   n:"なし" },
+  { id:"cap",    n:"🧢 ぼうし" },
+  { id:"ribbon", n:"🎀 リボン" },
+  { id:"crown",  n:"👑 おうかん" },
+  { id:"flower", n:"🌸 お花" },
+  { id:"star",   n:"⭐ スター" },
+  { id:"leaf",   n:"🍀 はっぱ" },
+];
+const EMOTES = ["👋", "😆", "❤️", "🎉", "👏", "😴"];
+const WALK = {
+  on:false, fp:false, paused:false,
+  x:0, z:0, yaw:Math.PI, camYaw:Math.PI, camPitch:0.42, camDist:4.4,
+  keys:{}, joy:{ active:false, dx:0, dy:0, id:null },
+  avatar:null, remoteAvatar:null, remote:null,
+  color:1, acc:1, name:"",
+  phase:0, focus:null, photos:[],
+  netT:0, cardT:0, cardKey:"", emoteUntil:0,
+};
 
 function newState(diffKey, zooName){
   const d = DIFFS[diffKey];
@@ -1567,11 +1682,51 @@ function buildCritter(cfg){
     const tf = part(GEO.box, bm, 0.42, 0.06, 0.32, 0, 0.2, -0.68);
     tf.rotation.x = 0.3; bodyG.add(tf);
     anim.topY = 0.95;
+  } else if (kind === "rakko"){
+    anim.mode = "rakko";
+    /* 仰向けでプカプカ：お腹を上に向けた体 */
+    bodyG.add(part(GEO.sph, bm, 0.6, 0.44, 1.18, 0, 0.3, -0.04));
+    if (cfg.belly) bodyG.add(part(GEO.sph, M(cfg.belly), 0.47, 0.3, 0.92, 0, 0.44, 0.02));
+    /* 頭：明るい顔を水面からのぞかせる */
+    const headG = new THREE.Group(); headG.position.set(0, 0.5, 0.55); bodyG.add(headG); anim.headG = headG;
+    headG.add(part(GEO.sph, bm, 0.44, 0.4, 0.42, 0, 0, 0));
+    headG.add(part(GEO.sph, M(cfg.face || 0xe9d6ae), 0.36, 0.32, 0.3, 0, -0.03, 0.12));
+    headG.add(part(GEO.box, M(0x2b2320), 0.1, 0.06, 0.05, 0, 0.0, 0.28));
+    [-1,1].forEach(sd=>{
+      headG.add(part(GEO.sph, M(0x1c1a18), 0.07, 0.07, 0.07, sd*0.11, 0.07, 0.24));
+      headG.add(part(GEO.sph, bm, 0.13, 0.13, 0.08, sd*0.2, 0.16, -0.02));
+    });
+    /* お腹の上に抱えた貝と石 */
+    const shellG = new THREE.Group(); shellG.position.set(0, 0.62, 0.08); bodyG.add(shellG);
+    anim.shellG = shellG; anim.shellY = 0.62;
+    shellG.add(part(GEO.sph, M(0xf4ead6), 0.32, 0.15, 0.32, 0, 0, 0));
+    shellG.add(part(GEO.dod, M(0x8f8578), 0.17, 0.15, 0.17, 0.04, 0.1, 0.03));
+    /* 前足：貝を抱える両腕（肩ピボットでコツコツ動く） */
+    anim.arms = [];
+    [-1,1].forEach(sd=>{
+      const arm = new THREE.Group(); arm.position.set(sd*0.24, 0.44, 0.3);
+      const a = part(GEO.cyl, bm, 0.11, 0.36, 0.11, 0, -0.08, -0.12); a.rotation.x = 0.7; arm.add(a);
+      arm.add(part(GEO.sph, bm, 0.12, 0.1, 0.12, 0, -0.16, -0.24));
+      bodyG.add(arm); anim.arms.push(arm);
+    });
+    /* 後ろ足：水面に突き出す */
+    [-1,1].forEach(sd=>{
+      const foot = part(GEO.box, bm, 0.17, 0.07, 0.36, sd*0.21, 0.44, -0.6);
+      foot.rotation.x = -0.55; foot.rotation.z = sd*0.15; bodyG.add(foot);
+    });
+    /* 尾：水面を漂う */
+    const tail = part(GEO.cyl, bm, 0.15, 0.6, 0.24, 0, 0.2, -0.88); tail.rotation.x = 1.35; bodyG.add(tail);
+    /* 波紋リング */
+    const ripple = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.78, 26),
+      new THREE.MeshBasicMaterial({ color:0xeaf7ff, transparent:true, opacity:0.45, side:THREE.DoubleSide }));
+    ripple.rotation.x = -Math.PI/2; ripple.position.y = 0.05; ripple.castShadow = false;
+    g.add(ripple); anim.ripple = ripple;
+    anim.topY = 1.05;
   }
   return { group:g, anim };
 }
 
-/* 全42種のモデル定義（SPECIESと同順） */
+/* 全43種のモデル定義（SPECIESと同順） */
 const MODELS = [
   { t:"quad", s:.55, c:0xc9a06b, belly:0xe8d3a8, ear:"round", legLen:.32, bl:.8, bh:.55, tail:{l:.25} },              // プレーリードッグ
   { t:"quad", c:0xf2f0ea, pat:"stripes", pc:"#26262a", maneRidge:0x26262a, ear:"point", tail:{l:.55, tuft:0x26262a} }, // シマウマ
@@ -1591,6 +1746,7 @@ const MODELS = [
   { t:"critter", kind:"turtle", c:0x5f7d3a, pat:"spots", pc:"#42591f", belly:0x9aa860 },                                 // カメ
   { t:"quad", s:.7, c:0x7d5a38, belly:0xc9a06b, bw:.45, bh:.42, bl:1.0, legLen:.3, ear:"round", neck:.25, tail:{l:.7, thick:.07} }, // カワウソ
   { t:"bird", c:0xf28bb4, wing:0xe56a9c, legLen:.95, legC:0xd84f7d, neckL:.85, sNeck:true, beak:0xfdf3e3, beakL:.2, beakTip:0x2b2b30 }, // フラミンゴ
+  { t:"critter", kind:"rakko", c:0x6e4a2f, belly:0x9a744e, face:0xe9d6ae, s:0.95 }, // ラッコ
   { t:"quad", s:1.35, c:0x9a8fa3, bw:.95, bh:.8, bl:1.3, legLen:.42, legR:.15, neck:.12, headS:1.5, bigSnout:0x8a7f92, ear:"round", tail:{l:.2} }, // カバ
   { t:"critter", kind:"croc", c:0x5d7d35, belly:0xc9cf9a, s:1.15 },                                                     // ワニ
   { t:"critter", kind:"dragon", c:0x3fa7a0, belly:0xd8f2e8, s:1.1 },                                                    // 水龍
@@ -1675,6 +1831,22 @@ function animateAnimal(u, t){
     a.bodyG.position.y = Math.sin(t * 1.4 + ph) * 0.03 + 0.02;
     a.flippers.forEach((f, i)=>{ f.rotation.x = 0.25 + Math.sin(t * 2 + ph + i) * 0.15; });
     if (a.headG) a.headG.rotation.y = Math.sin(t * 0.8 + ph) * 0.2;
+  } else if (a.mode === "rakko"){
+    /* ゆっくり漂う：浮き沈み＋小さなロール */
+    a.bodyG.position.y = Math.sin(t * 0.85 + ph) * 0.05;
+    a.bodyG.rotation.z = Math.sin(t * 0.55 + ph) * 0.07;
+    a.bodyG.rotation.x = Math.sin(t * 0.45 + ph * 1.7) * 0.035;
+    if (a.headG) a.headG.rotation.y = Math.sin(t * 0.4 + ph) * 0.3;
+    /* 時々お腹の貝をコツコツ（静かな時間が長く、短いバーストで叩く） */
+    const burst = Math.pow(Math.max(0, Math.sin(t * 0.45 + ph * 2.3)), 6);
+    const tap = burst * Math.sin(t * 15 + ph) * 0.3;
+    if (a.arms) a.arms.forEach((arm, i)=>{ arm.rotation.x = tap * (i === 0 ? 1 : 0.8); });
+    if (a.shellG) a.shellG.position.y = (a.shellY || 0.62) + Math.abs(tap) * 0.1;
+    if (a.ripple){
+      const s = 1 + Math.sin(t * 0.85 + ph) * 0.1 + burst * 0.12;
+      a.ripple.scale.set(s, s, 1);
+      a.ripple.material.opacity = 0.3 + burst * 0.25;
+    }
   }
 }
 
@@ -1963,7 +2135,8 @@ function initThree(){
       pinchD = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
     }
     el.setPointerCapture(e.pointerId);
-    if (UI.buildMode && pointers.size===1) paintStrokeStart(e);
+    if (WALK.on){ /* 散歩中はカメラ回転のみ */ }
+    else if (UI.buildMode && pointers.size===1) paintStrokeStart(e);
   });
   el.addEventListener("pointermove", e=>{
     if (!pointers.has(e.pointerId)) return;
@@ -1972,7 +2145,11 @@ function initThree(){
     pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
     moved += Math.abs(dx) + Math.abs(dy);
     if (pointers.size===1){
-      if (UI.buildMode){ paintStrokeMove(e); }
+      if (WALK.on){
+        WALK.camYaw -= dx * 0.009;
+        WALK.camPitch = clamp(WALK.camPitch + dy * 0.005, -0.15, 1.2);
+      }
+      else if (UI.buildMode){ paintStrokeMove(e); }
       else {
         ZOO3D.theta -= dx * 0.008;
         ZOO3D.phi = clamp(ZOO3D.phi - dy * 0.005, 0.55, 1.35);
@@ -1980,7 +2157,10 @@ function initThree(){
     } else if (pointers.size===2){
       const p = [...pointers.values()];
       const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
-      if (pinchD) ZOO3D.radius = clamp(ZOO3D.radius * (pinchD/d), 16, 64);
+      if (pinchD){
+        if (WALK.on) WALK.camDist = clamp(WALK.camDist * (pinchD/d), 2.2, 8.5);
+        else ZOO3D.radius = clamp(ZOO3D.radius * (pinchD/d), 16, 64);
+      }
       pinchD = d;
     }
   });
@@ -1988,6 +2168,7 @@ function initThree(){
     const wasTap = pointers.size===1 && moved < 8 && downPos;
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinchD = 0;
+    if (WALK.on) return;
     if (UI.buildMode){ paintStrokeEnd(); return; }
     if (wasTap) tapSelect(e);
   };
@@ -1995,7 +2176,8 @@ function initThree(){
   el.addEventListener("pointercancel", upPointer);
   el.addEventListener("wheel", e=>{
     e.preventDefault();
-    ZOO3D.radius = clamp(ZOO3D.radius + e.deltaY * 0.03, 16, 64);
+    if (WALK.on) WALK.camDist = clamp(WALK.camDist + e.deltaY * 0.008, 2.2, 8.5);
+    else ZOO3D.radius = clamp(ZOO3D.radius + e.deltaY * 0.03, 16, 64);
   }, { passive:false });
 
   const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2();
@@ -2020,47 +2202,118 @@ function initThree(){
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
-    camera.position.set(
-      ZOO3D.radius * Math.sin(ZOO3D.phi) * Math.sin(ZOO3D.theta),
-      ZOO3D.radius * Math.cos(ZOO3D.phi),
-      ZOO3D.radius * Math.sin(ZOO3D.phi) * Math.cos(ZOO3D.theta)
-    );
-    camera.lookAt(0, 0.5, 0);
+    /* 散歩中の一時停止で止まる「園の時間」（動物・来園者のアニメーション用） */
+    ZOO3D.simT = (ZOO3D.simT || 0) + (WALK.paused ? 0 : dt);
+    const st = ZOO3D.simT;
+    if (WALK.on){
+      updateWalk(dt);
+    } else {
+      camera.position.set(
+        ZOO3D.radius * Math.sin(ZOO3D.phi) * Math.sin(ZOO3D.theta),
+        ZOO3D.radius * Math.cos(ZOO3D.phi),
+        ZOO3D.radius * Math.sin(ZOO3D.phi) * Math.cos(ZOO3D.theta)
+      );
+      camera.lookAt(0, 0.5, 0);
+    }
     for (const ac of ZOO3D.actors){
       const u = ac.userData;
-      const wt = t * u.wsp;
+      const wt = st * u.wsp;
       ac.position.x = u.hx + Math.sin(wt + u.ph) * u.wander;
       ac.position.z = u.hz + Math.cos(wt * 0.8 + u.ph) * u.wander;
       const vx = Math.cos(wt + u.ph), vz = -0.8 * Math.sin(wt * 0.8 + u.ph);
       const target = Math.atan2(vx, vz);
       let d = target - u.rot;
       d = Math.atan2(Math.sin(d), Math.cos(d));
-      u.rot += d * Math.min(1, dt * 3.5);
+      u.rot += d * Math.min(1, (WALK.paused ? 0 : dt) * 3.5);
       ac.rotation.y = u.rot;
-      animateAnimal(u, t);
+      animateAnimal(u, st);
     }
     for (const cl of ZOO3D.clouds){
       cl.position.x += dt * 0.45;
       if (cl.position.x > 75) cl.position.x = -75;
     }
-    /* 来園者：園路の上を歩く */
+    /* 来園者：園路を歩き、区画の前で動物を眺め、ベンチに座り、店に寄る */
     for (const v of ZOO3D.visitors){
       const u = v.userData;
-      const tp = cellPos(u.target);
-      const dx = tp.x - v.position.x, dz = tp.z - v.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.12){
-        const opts = pathNeighbors(u.target);
-        u.target = opts.length ? pick(opts) : u.target;
+      const dtE = WALK.paused ? 0 : dt;
+      if (u.bubbleT > 0){ u.bubbleT -= dtE; if (u.bubbleT <= 0 && u.bubble) u.bubble.visible = false; }
+      const swing = Math.sin(st * 8 + u.ph), swAbs = Math.abs(Math.sin(st * 8 + u.ph));
+      if (u.state === "walk"){
+        const tp = cellPos(u.target);
+        const dx = tp.x - v.position.x, dz = tp.z - v.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.12){
+          u.cell = u.target;
+          if (S && cellT(S.grid[u.cell]) !== CT.PATH){
+            /* 園路が消えていたら近くの園路へ戻す */
+            const paths = [];
+            for (let i = 0; i < NCELL; i++) if (cellT(S.grid[i]) === CT.PATH) paths.push(i);
+            if (paths.length){
+              u.cell = u.target = pick(paths);
+              const pp = cellPos(u.cell); v.position.set(pp.x, 0, pp.z);
+            }
+          }
+          const pk = visitorPerks(u.cell);
+          let acted = false;
+          if (pk.watch && Math.random() < 0.4){
+            u.state = "watch"; u.stateT = rnd(2.5, 5.5); u.faceDir = pk.watch.dir; acted = true;
+            if (Math.random() < 0.55) visitorBubble(u, true);
+          } else if (pk.bench >= 0 && Math.random() < 0.3){
+            u.state = "sit"; u.stateT = rnd(4, 8); u.homeCell = u.cell;
+            const bp = cellPos(pk.bench);
+            u.faceDir = Math.atan2(tp.x - bp.x, tp.z - bp.z);
+            v.position.set(bp.x, 0.34, bp.z);
+            acted = true;
+          } else if (pk.shop && Math.random() < 0.35){
+            u.state = "shop"; u.stateT = rnd(2, 4.5); u.shopKind = pk.shop.kind; u.faceDir = pk.shop.dir; acted = true;
+            if (Math.random() < 0.6) visitorBubble(u, true);
+          }
+          if (!acted){
+            const opts = pathNeighbors(u.target);
+            u.target = opts.length ? pick(opts) : u.target;
+            if (Math.random() < 0.04) visitorBubble(u, false);
+          }
+        } else {
+          const sp = u.speed * dtE;
+          v.position.x += dx / dist * Math.min(sp, dist);
+          v.position.z += dz / dist * Math.min(sp, dist);
+          v.rotation.y = Math.atan2(dx, dz);
+          v.position.y = swAbs * 0.04;
+          if (u.legL){ u.legL.rotation.x = swing * 0.55; u.legR.rotation.x = -swing * 0.55; }
+          if (u.armL){ u.armL.rotation.x = -swing * 0.45; u.armR.rotation.x = swing * 0.45; }
+          if (u.headG) u.headG.rotation.y *= 0.85;
+        }
       } else {
-        const sp = u.speed * dt;
-        v.position.x += dx / dist * Math.min(sp, dist);
-        v.position.z += dz / dist * Math.min(sp, dist);
-        v.rotation.y = Math.atan2(dx, dz);
+        /* 立ち止まり中（watch / shop / sit）：向く方向へ滑らかに回頭 */
+        u.stateT -= dtE;
+        let dd = (u.faceDir - v.rotation.y) % (Math.PI * 2);
+        if (dd > Math.PI) dd -= Math.PI * 2; if (dd < -Math.PI) dd += Math.PI * 2;
+        v.rotation.y += dd * Math.min(1, dtE * 6);
+        if (u.state === "sit"){
+          if (u.legL){ u.legL.rotation.x = -1.35; u.legR.rotation.x = -1.35; }
+          if (u.armL){ u.armL.rotation.x = -0.25; u.armR.rotation.x = -0.25; }
+          v.position.y = 0.34;
+        } else {
+          if (u.legL){ u.legL.rotation.x *= 0.85; u.legR.rotation.x *= 0.85; }
+          v.position.y = 0;
+          if (u.state === "watch"){
+            if (u.armR) u.armR.rotation.x = -2.3 + Math.sin(st * 2 + u.ph) * 0.12;
+            if (u.armL) u.armL.rotation.x *= 0.85;
+            if (u.headG) u.headG.rotation.y = Math.sin(st * 0.7 + u.ph) * 0.25;
+          } else if (u.armL){ u.armL.rotation.x *= 0.85; u.armR.rotation.x *= 0.85; }
+        }
+        if (u.stateT <= 0){
+          if (u.state === "sit" && u.homeCell >= 0){
+            const hp = cellPos(u.homeCell);
+            v.position.set(hp.x, 0, hp.z); u.cell = u.homeCell;
+            if (u.legL){ u.legL.rotation.x = 0; u.legR.rotation.x = 0; }
+          }
+          if (u.headG) u.headG.rotation.y = 0;
+          u.state = "walk";
+          const opts = pathNeighbors(u.cell);
+          u.target = opts.length ? pick(opts) : u.cell;
+        }
       }
-      v.position.y = Math.abs(Math.sin(t * 7 + u.ph)) * 0.045;
-      if (u.armL) u.armL.rotation.x = Math.sin(t * 7 + u.ph) * 0.5;
-      if (u.armR) u.armR.rotation.x = Math.sin(t * 7 + u.ph + Math.PI) * 0.5;
     }
     for (let i=0;i<ZOO3D.jets.length;i++){
       const j = ZOO3D.jets[i];
@@ -2075,6 +2328,8 @@ function initThree(){
       ZOO3D.star.position.y = 8.4 + Math.sin(t * 1.5) * 0.25;
     }
     if (ZOO3D.waterMat) ZOO3D.waterMat.opacity = 0.55 + Math.sin(t * 1.6) * 0.1;
+    /* 経営カメラ中でも、散歩中のパートナーのアバターは園内に表示する */
+    if (!WALK.on && WALK.remoteAvatar) updateRemoteAvatar(dt, performance.now());
     renderer.render(scene, camera);
   })();
 }
@@ -2330,23 +2585,108 @@ function pathNeighbors(cell){
   for (const n of cand) if (cellT(S.grid[n]) === CT.PATH) out.push(n);
   return out;
 }
-const VISITOR_COLORS = [0xe2543e, 0x3fa7dd, 0x43c474, 0xf2d13d, 0xff8ab0, 0xa04fd0, 0xf28c13, 0x7ec8f2];
+const VISITOR_COLORS = [0xe2543e, 0x3fa7dd, 0x43c474, 0xf2d13d, 0xff8ab0, 0xa04fd0, 0xf28c13, 0x7ec8f2, 0x2fbf9a, 0xe8e3d8, 0x51648f, 0xc23b6e];
+const VISITOR_PANTS = [0x3a4a6b, 0x5a4632, 0x2e2a26, 0x7a8a99, 0x8c4a56, 0x445c3a];
+const VISITOR_SKIN = [0xf2c9a0, 0xe0aa7e, 0xc98a5e, 0x9a6a42, 0xf7d7b5];
+const VISITOR_HAIR = [0x2b2320, 0x5a3a22, 0x8a6844, 0xd8c49a, 0xb0b0b0, 0xc25e3a];
+function vpart(geo, mat, sx, sy, sz, x, y, z, shadow){
+  const m = part(geo, mat, sx, sy, sz, x, y, z);
+  m.castShadow = !!shadow;
+  return m;
+}
+/* 来園者：小さなローポリ人型（服・肌・髪/帽子のバリエーション、子どもサイズ混じり） */
 function buildVisitorMesh(idx){
   const g = new THREE.Group();
-  const col = VISITOR_COLORS[idx % VISITOR_COLORS.length];
-  const body = part(GEO.cyl, M(col), 0.34, 0.62, 0.28, 0, 0.55, 0); g.add(body);
-  g.add(part(GEO.sph, M(0xf2c9a0), 0.3, 0.32, 0.3, 0, 1.05, 0));
-  g.add(part(GEO.cone, M(col), 0.3, 0.22, 0.3, 0, 1.28, 0));
-  const armL = new THREE.Group(); armL.position.set(-0.22, 0.82, 0);
-  armL.add(part(GEO.cyl, M(0xf2c9a0), 0.09, 0.42, 0.09, 0, -0.2, 0)); g.add(armL);
-  const armR = new THREE.Group(); armR.position.set(0.22, 0.82, 0);
-  armR.add(part(GEO.cyl, M(0xf2c9a0), 0.09, 0.42, 0.09, 0, -0.2, 0)); g.add(armR);
-  g.userData = { armL, armR };
-  g.scale.setScalar(0.92);
+  const shirt = VISITOR_COLORS[idx % VISITOR_COLORS.length];
+  const pants = VISITOR_PANTS[(idx * 3 + 1) % VISITOR_PANTS.length];
+  const skin = VISITOR_SKIN[(idx * 7 + 2) % VISITOR_SKIN.length];
+  const hairC = VISITOR_HAIR[(idx * 5 + 1) % VISITOR_HAIR.length];
+  const style = idx % 6;
+  const mkLeg = (sd)=>{
+    const hip = new THREE.Group(); hip.position.set(sd * 0.09, 0.52, 0);
+    hip.add(vpart(GEO.cyl, M(pants), 0.11, 0.4, 0.11, 0, -0.2, 0));
+    hip.add(vpart(GEO.box, M(0x33302c), 0.11, 0.07, 0.2, 0, -0.42, 0.04));
+    g.add(hip); return hip;
+  };
+  const legL = mkLeg(-1), legR = mkLeg(1);
+  g.add(vpart(GEO.cyl, M(shirt), 0.36, 0.5, 0.3, 0, 0.78, 0, true));
+  if (style === 3) g.add(vpart(GEO.cone, M(shirt), 0.34, 0.3, 0.34, 0, 0.52, 0));
+  const mkArm = (sd)=>{
+    const sh = new THREE.Group(); sh.position.set(sd * 0.23, 0.98, 0);
+    sh.add(vpart(GEO.cyl, M(shirt), 0.1, 0.24, 0.1, 0, -0.1, 0));
+    sh.add(vpart(GEO.cyl, M(skin), 0.085, 0.22, 0.085, 0, -0.3, 0));
+    g.add(sh); return sh;
+  };
+  const armL = mkArm(-1), armR = mkArm(1);
+  const headG = new THREE.Group(); headG.position.set(0, 1.22, 0); g.add(headG);
+  headG.add(vpart(GEO.sph, M(skin), 0.31, 0.33, 0.3, 0, 0, 0, true));
+  if (style === 0 || style === 4){
+    headG.add(vpart(GEO.sph, M(shirt), 0.33, 0.18, 0.32, 0, 0.09, 0));
+    headG.add(vpart(GEO.box, M(shirt), 0.26, 0.04, 0.18, 0, 0.06, 0.2));
+  } else if (style === 1){
+    headG.add(vpart(GEO.sph, M(hairC), 0.34, 0.3, 0.34, 0, 0.05, -0.03));
+    headG.add(vpart(GEO.box, M(hairC), 0.34, 0.34, 0.1, 0, -0.12, -0.14));
+    headG.add(vpart(GEO.sph, M(skin), 0.29, 0.3, 0.26, 0, -0.02, 0.05));
+  } else if (style === 2){
+    headG.add(vpart(GEO.cyl, M(0xe8d9a8), 0.44, 0.05, 0.44, 0, 0.13, 0));
+    headG.add(vpart(GEO.cyl, M(0xe8d9a8), 0.24, 0.16, 0.24, 0, 0.2, 0));
+  } else {
+    headG.add(vpart(GEO.sph, M(hairC), 0.33, 0.22, 0.33, 0, 0.08, -0.02));
+  }
+  const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ transparent:true, depthWrite:false }));
+  bubble.scale.set(0.5, 0.5, 1); bubble.position.set(0.32, 1.74, 0); bubble.visible = false;
+  g.add(bubble);
+  const kid = idx % 5 === 3;
+  g.scale.setScalar(kid ? 0.62 : rnd(0.88, 0.98));
+  g.userData = { armL, armR, legL, legR, headG, bubble, bubbleT: 0,
+    state: "walk", stateT: 0, faceDir: 0, homeCell: -1, cell: -1, shopKind: null };
   return g;
 }
+/* 今いる園路セルの周りを見て、できそうな行動を返す */
+function visitorPerks(cell){
+  const out = { watch: null, bench: -1, benchDir: 0, shop: null };
+  if (!S || cell < 0) return out;
+  const x = cell % GW, y = Math.floor(cell / GW);
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  for (const d of dirs){
+    const nx = x + d[0], ny = y + d[1];
+    if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+    const n = ny * GW + nx, t = cellT(S.grid[n]);
+    const dir = Math.atan2(d[0], d[1]);
+    if (t === CT.FAC){
+      const f = facOf(S.grid[n]);
+      if (f && f.id === "bench" && out.bench < 0){ out.bench = n; out.benchDir = dir; }
+      if (f && (f.id === "food" || f.id === "gift") && !out.shop) out.shop = { kind: f.id, dir };
+    } else if (t === CT.FENCE || t === CT.GATE){
+      const ix = nx + d[0], iy = ny + d[1];
+      if (ix < 0 || iy < 0 || ix >= GW || iy >= GH) continue;
+      const enc = encOfCell(S, iy * GW + ix);
+      if (enc && !out.watch && animalsInEnc(S, enc).length) out.watch = { dir };
+    } else {
+      const enc = encOfCell(S, n);
+      if (enc && !out.watch && animalsInEnc(S, enc).length) out.watch = { dir };
+    }
+  }
+  return out;
+}
+/* 満足度に応じた吹き出しを少しの間出す */
+function visitorBubble(u, force){
+  if (!u.bubble) return;
+  if (!force && Math.random() > 0.4) return;
+  const sat = S && S.sat != null ? S.sat : 80;
+  const r = Math.random();
+  let e;
+  if (u.state === "shop") e = u.shopKind === "food" ? "🍔" : "🎁";
+  else if (sat >= 70) e = r < 0.5 ? "😊" : (r < 0.72 ? "😍" : (r < 0.88 ? "👍" : "📸"));
+  else if (sat >= 40) e = r < 0.45 ? "😊" : (r < 0.78 ? "😐" : "🤔");
+  else e = r < 0.45 ? "😟" : (r < 0.7 ? "😐" : (r < 0.85 ? "😣" : "💦"));
+  u.bubble.material.map = emojiTexture(e);
+  u.bubble.material.needsUpdate = true;
+  u.bubble.visible = true;
+  u.bubbleT = 2.4;
+}
 function syncVisitors(){
-  const want = !S || !S.lastReport ? 0 : clamp(Math.round(S.lastReport.visitors / 22), 0, 14);
+  const want = !S || !S.lastReport ? 0 : clamp(Math.round(S.lastReport.visitors / 6), 0, 60);
   if (want === ZOO3D.visCount) return;
   ZOO3D.visCount = want;
   for (const v of ZOO3D.visitors) ZOO3D.scene.remove(v);
@@ -2361,8 +2701,9 @@ function syncVisitors(){
     v.position.set(p.x + rnd(-0.3, 0.3), 0, p.z + rnd(-0.3, 0.3));
     const nb = pathNeighbors(start);
     v.userData.target = nb.length ? pick(nb) : start;
+    v.userData.cell = start;
     v.userData.ph = Math.random() * 6.28;
-    v.userData.speed = rnd(0.85, 1.3);
+    v.userData.speed = rnd(0.8, 1.25);
     ZOO3D.scene.add(v); ZOO3D.visitors.push(v);
   }
 }
@@ -2422,7 +2763,7 @@ function syncThree(){
     }
     const p = cellPos(anchor);
     grp.userData = {
-      hx: p.x, hz: p.z,
+      hx: p.x, hz: p.z, animalId: a.id,
       ph: Math.random()*6.28, wsp: rnd(0.45, 0.8), wander: wander,
       rot: Math.random()*6.28, anim: anim,
     };
@@ -2948,9 +3289,451 @@ function showHelp(){
     "<p><b>季節と天気：</b> 10日ごとに季節が変わり、来園者数と動物の気分に影響します。</p>" +
     "<p><b>オンライン協力：</b> ホストが4文字コードを発行し、ゲストが参加。1つの園を2人で共同経営します（建築も含めホストの画面が正となり、両画面に同期）。</p>" +
     "<p><b>3D操作：</b> ドラッグで回転、ピンチ／ホイールでズーム、区画タップで詳細表示。建築モード中はドラッグでなぞって配置できます。</p>" +
+    "<p><b>🚶 来園者モード（バージョン4）：</b> 「🚶 来園者モード」ボタンで、自分のアバターで作った園の中をお散歩できます（歩けるのは園路と入口広場だけ。柵の中には入れません）。移動は左下スティック／PCはWASD・矢印キー、カメラはドラッグ、三人称⇔一人称は「👀」ボタン（PCはCキー）。🎽着せ替えで体の色・アクセサリー・名前を変えられます。動物の区画に近づくと情報カード（種類・幸福度・ひとこと）が出て、「🔍 近づいて見る」でカメラが寄り、「📸 写真」でその場面をアルバムに保存（画像のダウンロードも可）。散歩中も経営は続き、「🌅 次の日へ」も押せます。⏸ボタンで園の動きだけ一時停止もできます。</p>" +
+    "<p><b>🤝 2人でお散歩：</b> オンライン協力中は2人とも来園者モードに入れて、お互いのアバター（名前ラベルつき）が相手の画面にも表示されます。一緒に園を回って、👋などのエモートを送り合おう！</p>" +
     '<button class="bigBtn green" id="helpClose">閉じる</button>');
   $("#helpClose").addEventListener("click", hideModal);
 }
+
+/* =========================================================
+   来園者モード（v4）― アバターで園内をお散歩
+   状態は各クライアント local（WALK）。協力時は PeerJS で
+   位置・向き・見た目・エモートだけを軽量同期する。
+   ========================================================= */
+function lerpAngle(a, b, k){
+  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  return a + d * k;
+}
+function displayName(){
+  if (WALK.name) return WALK.name;
+  return NET.role === "guest" ? "ゲスト" : NET.role === "host" ? "ホスト" : "あなた";
+}
+function makeNameSprite(name){
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64;
+  const cx = cv.getContext("2d");
+  cx.fillStyle = "rgba(20,35,18,.72)";
+  cx.beginPath();
+  const r = 26, w = 256, h = 56, x = 0, y = 4;
+  cx.moveTo(x + r, y);
+  cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
+  cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r);
+  cx.closePath(); cx.fill();
+  cx.font = "800 30px 'M PLUS Rounded 1c', sans-serif";
+  cx.textAlign = "center"; cx.textBaseline = "middle";
+  cx.fillStyle = "#ffffff";
+  cx.fillText(name || "なまえなし", 128, 34);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent:true, depthWrite:false }));
+  spr.scale.set(1.8, 0.45, 1);
+  return spr;
+}
+/* 着せ替え可能な小さな3Dアバター（+Zが正面） */
+function buildAvatarMesh(colorIdx, accIdx, name){
+  const g = new THREE.Group();
+  const col = AV_COLORS[((colorIdx % AV_COLORS.length) + AV_COLORS.length) % AV_COLORS.length];
+  const skin = M(0xf2c9a0);
+  const legL = new THREE.Group(); legL.position.set(-0.11, 0.44, 0);
+  legL.add(part(GEO.cyl, M(0x46505e), 0.115, 0.44, 0.115, 0, -0.22, 0)); g.add(legL);
+  const legR = new THREE.Group(); legR.position.set(0.11, 0.44, 0);
+  legR.add(part(GEO.cyl, M(0x46505e), 0.115, 0.44, 0.115, 0, -0.22, 0)); g.add(legR);
+  g.add(part(GEO.cyl, M(col), 0.37, 0.56, 0.30, 0, 0.72, 0));
+  const armL = new THREE.Group(); armL.position.set(-0.27, 0.94, 0);
+  armL.add(part(GEO.cyl, M(col), 0.10, 0.44, 0.10, 0, -0.2, 0)); g.add(armL);
+  const armR = new THREE.Group(); armR.position.set(0.27, 0.94, 0);
+  armR.add(part(GEO.cyl, M(col), 0.10, 0.44, 0.10, 0, -0.2, 0)); g.add(armR);
+  g.add(part(GEO.sph, skin, 0.31, 0.33, 0.31, 0, 1.24, 0));
+  const eyeM = M(0x2b2b2b);
+  g.add(part(GEO.sph, eyeM, 0.05, 0.05, 0.05, -0.10, 1.28, 0.27));
+  g.add(part(GEO.sph, eyeM, 0.05, 0.05, 0.05,  0.10, 1.28, 0.27));
+  const accId = (AV_ACCS[accIdx] || AV_ACCS[0]).id;
+  if (accId === "cap"){
+    const capM = M(0xd84a4a);
+    g.add(part(GEO.sph, capM, 0.34, 0.20, 0.34, 0, 1.40, 0));
+    g.add(part(GEO.box, capM, 0.34, 0.05, 0.26, 0, 1.38, 0.36));
+  } else if (accId === "ribbon"){
+    const rm = M(0xff6b9d);
+    const c1 = part(GEO.cone, rm, 0.16, 0.22, 0.08, 0.16, 1.52, 0); c1.rotation.z = -1.1; g.add(c1);
+    const c2 = part(GEO.cone, rm, 0.16, 0.22, 0.08, 0.30, 1.44, 0); c2.rotation.z = 1.9; g.add(c2);
+    g.add(part(GEO.sph, M(0xe2543e), 0.09, 0.09, 0.09, 0.22, 1.50, 0));
+  } else if (accId === "crown"){
+    const gm = M(0xf7c948);
+    g.add(part(GEO.cyl, gm, 0.30, 0.16, 0.30, 0, 1.52, 0));
+    for (let i = 0; i < 4; i++){
+      const a = i / 4 * Math.PI * 2;
+      g.add(part(GEO.cone, gm, 0.09, 0.16, 0.09, Math.cos(a) * 0.12, 1.66, Math.sin(a) * 0.12));
+    }
+  } else if (accId === "flower"){
+    const pm = M(0xff9ec7);
+    for (let i = 0; i < 5; i++){
+      const a = i / 5 * Math.PI * 2;
+      g.add(part(GEO.sph, pm, 0.085, 0.085, 0.085, 0.20 + Math.cos(a) * 0.075, 1.50, Math.sin(a) * 0.075));
+    }
+    g.add(part(GEO.sph, M(0xf7c948), 0.07, 0.07, 0.07, 0.20, 1.50, 0));
+  } else if (accId === "star"){
+    g.add(part(GEO.dod, M(0xf7c948), 0.20, 0.20, 0.20, 0, 1.58, 0));
+  } else if (accId === "leaf"){
+    const lf = part(GEO.cone, M(0x43c474), 0.16, 0.30, 0.07, 0.05, 1.56, 0);
+    lf.rotation.z = -0.5; g.add(lf);
+  }
+  const label = makeNameSprite(name || "");
+  label.position.set(0, 1.95, 0); g.add(label);
+  const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture("👋"), transparent:true, depthWrite:false }));
+  bubble.scale.set(0.85, 0.85, 1); bubble.position.set(0.62, 2.32, 0); bubble.visible = false; g.add(bubble);
+  g.userData = { legL, legR, armL, armR, bubble, bubbleUntil: 0, phase: 0 };
+  return g;
+}
+function refreshAvatar(){
+  if (!ZOO3D.scene) return;
+  const old = WALK.avatar;
+  const g = buildAvatarMesh(WALK.color, WALK.acc, displayName());
+  if (old){
+    g.position.copy(old.position); g.rotation.copy(old.rotation);
+    ZOO3D.scene.remove(old);
+  } else g.position.set(WALK.x, 0, WALK.z);
+  WALK.avatar = g;
+  g.visible = WALK.on && !WALK.fp;
+  ZOO3D.scene.add(g);
+}
+/* 歩ける場所： 園路マス＋入口前広場のみ（柵の中には入らない） */
+function walkableAt(x, z){
+  if (!S) return false;
+  if (Math.abs(x) <= 4.6 && z >= GH * CELL / 2 - 0.05 && z <= 16.3) return true;
+  const c = cellFromWorld(x, z);
+  if (c < 0) return false;
+  return cellT(S.grid[c]) === CT.PATH;
+}
+function walkableCircle(x, z){
+  return walkableAt(x, z) && walkableAt(x + 0.27, z) && walkableAt(x - 0.27, z) &&
+         walkableAt(x, z + 0.27) && walkableAt(x, z - 0.27);
+}
+function enterWalk(){
+  if (!S){ toast("まずは園を開園してね"); return; }
+  if (!ZOO3D.ok){ toast("3Dの読み込みに失敗しているため、お散歩はできません🙏", "bad"); return; }
+  if (UI.buildMode) setBuildMode(false);
+  let best = -1, bestScore = -1e9;
+  for (let i = 0; i < NCELL; i++){
+    if (cellT(S.grid[i]) !== CT.PATH) continue;
+    const y = Math.floor(i / GW), x = i % GW;
+    const score = y * 100 - Math.abs(x - 11.5);
+    if (score > bestScore){ bestScore = score; best = i; }
+  }
+  if (best < 0){ toast("歩ける園路がありません。まず園路を引いてね", "bad"); return; }
+  const p = cellPos(best);
+  WALK.x = p.x; WALK.z = p.z;
+  WALK.yaw = Math.PI; WALK.camYaw = Math.PI; WALK.camPitch = 0.42; WALK.camDist = 4.4;
+  WALK.focus = null; WALK.paused = false; WALK.keys = {}; WALK.joy.active = false; WALK.joy.dx = 0; WALK.joy.dy = 0;
+  $("#wBtnPause").textContent = "⏸ 止める"; $("#wBtnPause").classList.remove("on");
+  WALK.on = true;
+  document.body.classList.add("walk");
+  refreshAvatar();
+  WALK.cardKey = ""; updateWalkCard(true); updatePartnerChip();
+  sendAv();
+  toast("🚶 来園者モード！ スティック／WASDで移動、ドラッグでカメラ。動物に近づいてみよう");
+}
+function exitWalk(){
+  WALK.on = false; WALK.focus = null;
+  document.body.classList.remove("walk");
+  $("#dressPanel").classList.remove("show");
+  $("#walkCard").style.display = "none";
+  if (WALK.avatar) WALK.avatar.visible = false;
+  sendAv();
+}
+/* 毎フレーム： 移動・カメラ・相手アバター・カード更新 */
+function updateWalk(dt){
+  const av = WALK.avatar, cam = ZOO3D.camera;
+  if (!av || !cam) return;
+  const now = performance.now();
+  let ix = 0, iz = 0;
+  if (WALK.joy.active){ ix += WALK.joy.dx; iz += WALK.joy.dy; }
+  const K = WALK.keys;
+  if (K["w"] || K["arrowup"]) iz -= 1;
+  if (K["s"] || K["arrowdown"]) iz += 1;
+  if (K["a"] || K["arrowleft"]) ix -= 1;
+  if (K["d"] || K["arrowright"]) ix += 1;
+  const mag = Math.hypot(ix, iz);
+  let moving = false, spd = 0;
+  if (mag > 0.12){
+    const cl = Math.min(1, mag);
+    const nx = ix / mag, nz = iz / mag;
+    const sy = Math.sin(WALK.camYaw), cy = Math.cos(WALK.camYaw);
+    const f = -nz, r = nx;
+    const mx = sy * f - cy * r, mz = cy * f + sy * r;
+    spd = 3.4 * cl;
+    const vx = mx * spd, vz = mz * spd;
+    const stepX = WALK.x + vx * dt, stepZ = WALK.z + vz * dt;
+    if (walkableCircle(stepX, WALK.z)) WALK.x = stepX;
+    if (walkableCircle(WALK.x, stepZ)) WALK.z = stepZ;
+    moving = true;
+    WALK.focus = null;
+    WALK.yaw = lerpAngle(WALK.yaw, WALK.fp ? WALK.camYaw : Math.atan2(vx, vz), Math.min(1, dt * 10));
+  }
+  if (WALK.fp) WALK.yaw = WALK.camYaw;
+  WALK.phase += moving ? dt * spd * 3.4 : 0;
+  const sw = moving ? Math.sin(WALK.phase) * 0.55 : 0;
+  const u = av.userData;
+  const emoteOn = now < WALK.emoteUntil;
+  if (u.legL) u.legL.rotation.x = sw;
+  if (u.legR) u.legR.rotation.x = -sw;
+  if (u.armL) u.armL.rotation.x = emoteOn ? Math.sin(now * 0.02) * 0.3 : -sw * 0.7;
+  if (u.armR) u.armR.rotation.x = emoteOn ? -2.4 + Math.sin(now * 0.02) * 0.35 : sw * 0.7;
+  if (u.bubble) u.bubble.visible = emoteOn;
+  av.position.set(WALK.x, moving ? Math.abs(Math.sin(WALK.phase)) * 0.05 : 0, WALK.z);
+  av.rotation.y = WALK.yaw;
+  av.visible = !WALK.fp;
+  /* カメラ（動物への寄せ演出 ＞ 一人称 ＞ 三人称） */
+  let focused = false;
+  if (WALK.focus){
+    const ac = ZOO3D.actors.find(a => a.userData.animalId === WALK.focus);
+    if (ac){
+      const ap = ac.position;
+      let dx = WALK.x - ap.x, dz = WALK.z - ap.z;
+      const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+      cam.position.set(ap.x + dx * 2.0, 1.05, ap.z + dz * 2.0);
+      cam.lookAt(ap.x, 0.8, ap.z);
+      focused = true;
+    } else WALK.focus = null;
+  }
+  if (!focused){
+    if (WALK.fp){
+      cam.position.set(WALK.x, 1.52, WALK.z);
+      const fx = Math.sin(WALK.camYaw), fz = Math.cos(WALK.camYaw);
+      const vp = WALK.camPitch - 0.42;
+      cam.lookAt(WALK.x + fx * 5, 1.52 - Math.sin(vp) * 5, WALK.z + fz * 5);
+    } else {
+      const d = WALK.camDist, p = WALK.camPitch;
+      cam.position.set(
+        WALK.x - Math.sin(WALK.camYaw) * Math.cos(p) * d,
+        Math.max(0.55, 1.15 + Math.sin(p) * d),
+        WALK.z - Math.cos(WALK.camYaw) * Math.cos(p) * d
+      );
+      cam.lookAt(WALK.x, 1.05, WALK.z);
+    }
+  }
+  updateRemoteAvatar(dt, now);
+  WALK.cardT += dt;
+  if (WALK.cardT > 0.25){ WALK.cardT = 0; updateWalkCard(false); updatePartnerChip(); }
+  WALK.netT += dt;
+  if (WALK.netT > 0.12){ WALK.netT = 0; sendAv(); }
+}
+function updateRemoteAvatar(dt, now){
+  const r = WALK.remote, m = WALK.remoteAvatar;
+  if (!r || !m) return;
+  const alive = r.on && (now - r.seen < 6000);
+  m.visible = !!alive;
+  if (!alive) return;
+  const px = m.position.x, pz = m.position.z;
+  m.position.x += (r.x - px) * Math.min(1, dt * 10);
+  m.position.z += (r.z - pz) * Math.min(1, dt * 10);
+  m.rotation.y = lerpAngle(m.rotation.y, r.yaw || 0, Math.min(1, dt * 10));
+  const moved = Math.hypot(m.position.x - px, m.position.z - pz);
+  const u = m.userData;
+  u.phase = (u.phase || 0) + moved * 3.4;
+  const sw = moved > 0.002 ? Math.sin(u.phase) * 0.55 : 0;
+  if (u.legL) u.legL.rotation.x = sw;
+  if (u.legR) u.legR.rotation.x = -sw;
+  const emoteOn = now < (u.bubbleUntil || 0);
+  if (u.armR) u.armR.rotation.x = emoteOn ? -2.4 + Math.sin(now * 0.02) * 0.35 : sw * 0.7;
+  if (u.armL) u.armL.rotation.x = emoteOn ? 0 : -sw * 0.7;
+  if (u.bubble) u.bubble.visible = emoteOn;
+}
+/* ---------- 動物情報カード（近接表示） ---------- */
+function nearestWalkEnc(){
+  if (!S) return null;
+  let best = null, bd = 2.7;
+  for (const enc of computeEnclosures(S)){
+    if (!animalsInEnc(S, enc).length) continue;
+    for (const c of enc.cells){
+      const p = cellPos(c);
+      const d = Math.hypot(p.x - WALK.x, p.z - WALK.z);
+      if (d < bd){ bd = d; best = enc; }
+    }
+  }
+  return best;
+}
+function animalComment(a){
+  if (a.baby) return "すやすやお昼寝中…起こさないであげよう💤";
+  if (a.health < 40) return "ちょっと元気がないみたい…経営モードで治療してあげたいな";
+  const lines = {
+    hi: ["とってもご機嫌！ こちらをじっと見ている👀", "のびのび過ごしていて、見ていて癒される〜", "カメラ目線をくれた気がする📸"],
+    mid: ["ごはんを食べたり、のんびり歩き回ったりしている", "ときどきこちらをちらっと見てくる"],
+    low: ["少し退屈そう…区画を広くすると喜ぶかも", "なんだか寂しそう。生息地や広さを見直してあげよう"],
+  };
+  const arr = a.happy >= 80 ? lines.hi : a.happy >= 50 ? lines.mid : lines.low;
+  let h = 0; for (const ch of String(a.id)) h += ch.charCodeAt(0);
+  return arr[h % arr.length];
+}
+function updateWalkCard(force){
+  const card = $("#walkCard");
+  if (!WALK.on){ card.style.display = "none"; return; }
+  const enc = nearestWalkEnc();
+  const key = enc ? enc.key + ":" + S.day : "none";
+  if (!force && key === WALK.cardKey) return;
+  WALK.cardKey = key;
+  if (!enc){ card.style.display = "none"; return; }
+  const mates = animalsInEnc(S, enc);
+  const near = mates[0];
+  const sp = SPECIES[near.sp];
+  card.innerHTML = "<h4>" + sp.e + " " + sp.n + (near.baby ? " 👶" : "") + " が近くにいるよ</h4>" +
+    '<div class="sub">📍 区画' + enc.num + "（" + (enc.hab ? HABITATS[enc.hab].emoji + HABITATS[enc.hab].name : "床材なし") + "）／ " +
+    RARITY[sp.r].star + " " + RARITY[sp.r].name + " ／ この区画には " + mates.length + "匹</div>" +
+    '<div class="sub">😊 幸福度 ' + Math.round(near.happy) + " ／ ❤️ 健康 " + Math.round(near.health) +
+    (near.health < 40 ? ' <b style="color:var(--danger)">（病気かも🤒）</b>' : "") + "</div>" +
+    '<div class="comment">💬 ' + animalComment(near) + "</div>" +
+    '<div class="rowBtns"><button class="miniBtn go" id="wcFocus" type="button">🔍 近づいて見る</button>' +
+    '<button class="miniBtn" id="wcPhoto" type="button">📸 写真を撮る</button></div>';
+  card.style.display = "block";
+  card.querySelector("#wcFocus").addEventListener("click", ()=>{
+    WALK.focus = near.id;
+    toast("🔍 " + sp.n + " に寄ってみたよ（動くと通常カメラに戻ります）");
+  });
+  card.querySelector("#wcPhoto").addEventListener("click", takePhoto);
+}
+function updatePartnerChip(){
+  const el = $("#walkPartner");
+  if (NET.role === "solo"){ el.style.display = "none"; return; }
+  el.style.display = "";
+  const r = WALK.remote;
+  el.textContent = (r && r.on && performance.now() - r.seen < 6000)
+    ? "🤝 " + (r.name || "パートナー") + " も散歩中🚶"
+    : "🤝 パートナーは経営中🏗️";
+}
+/* ---------- 写真＆アルバム ---------- */
+function takePhoto(){
+  if (!ZOO3D.ok || !ZOO3D.renderer) return;
+  try {
+    ZOO3D.renderer.render(ZOO3D.scene, ZOO3D.camera);
+    const url = ZOO3D.renderer.domElement.toDataURL("image/jpeg", 0.85);
+    WALK.photos.unshift(url);
+    if (WALK.photos.length > 12) WALK.photos.pop();
+    const fl = $("#walkFlash");
+    fl.classList.add("go");
+    setTimeout(()=> fl.classList.remove("go"), 90);
+    toast("📸 パシャッ！ アルバムに保存したよ（" + WALK.photos.length + "枚）");
+  } catch(e){ toast("📸 写真の保存に失敗しました", "bad"); }
+}
+function showAlbum(){
+  $("#modalBox").dataset.kind = "album";
+  const items = WALK.photos.map((u, i)=>
+    '<div style="text-align:center"><img src="' + u + '" alt="お散歩の写真" style="width:100%;border-radius:.6rem" />' +
+    '<a href="' + u + '" download="yourtoppia-photo' + (i + 1) + '.jpg" ' +
+    'style="display:inline-block;margin-top:.3rem;text-decoration:none" class="miniBtn">💾 画像を保存</a></div>').join("");
+  showModal("<h2>🖼️ お散歩アルバム（" + WALK.photos.length + "枚）</h2>" +
+    (WALK.photos.length
+      ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">' + items + "</div>"
+      : "<p>まだ写真がありません。お散歩中に「📸 写真」ボタンで撮ってみよう！</p>") +
+    '<button class="bigBtn green" id="albumClose" type="button" style="margin-top:.8rem">閉じる</button>');
+  $("#albumClose").addEventListener("click", hideModal);
+}
+/* ---------- エモート＆アバター同期 ---------- */
+function showEmoteOn(mesh, e, until){
+  if (!mesh || !mesh.userData.bubble) return;
+  mesh.userData.bubble.material.map = emojiTexture(e);
+  mesh.userData.bubble.material.needsUpdate = true;
+  mesh.userData.bubbleUntil = until;
+  mesh.userData.bubble.visible = true;
+}
+function doEmote(e){
+  WALK.emoteUntil = performance.now() + 2400;
+  showEmoteOn(WALK.avatar, e, WALK.emoteUntil);
+  if (NET.conn && NET.conn.open && NET.role !== "solo"){
+    try { NET.conn.send({ t:"emote", e }); } catch(err){}
+  }
+}
+function showRemoteEmote(e){
+  if (WALK.remoteAvatar) showEmoteOn(WALK.remoteAvatar, e, performance.now() + 2400);
+}
+function sendAv(){
+  if (NET.role === "solo" || !NET.conn || !NET.conn.open) return;
+  try {
+    NET.conn.send({ t:"av", on: WALK.on, x: +WALK.x.toFixed(2), z: +WALK.z.toFixed(2),
+      yaw: +WALK.yaw.toFixed(2), name: displayName(), color: WALK.color, acc: WALK.acc });
+  } catch(e){}
+}
+function setRemoteAvatar(data){
+  WALK.remote = { on: !!data.on, x: data.x || 0, z: data.z || 0, yaw: data.yaw || 0,
+    name: data.name || "パートナー", color: data.color | 0, acc: data.acc | 0, seen: performance.now() };
+  if (!ZOO3D.scene) return;
+  const sig = WALK.remote.color + "|" + WALK.remote.acc + "|" + WALK.remote.name;
+  if (WALK.remoteAvatar && WALK.remoteSig === sig) return;
+  WALK.remoteSig = sig;
+  if (WALK.remoteAvatar) ZOO3D.scene.remove(WALK.remoteAvatar);
+  WALK.remoteAvatar = buildAvatarMesh(WALK.remote.color, WALK.remote.acc, WALK.remote.name);
+  WALK.remoteAvatar.position.set(WALK.remote.x, 0, WALK.remote.z);
+  WALK.remoteAvatar.visible = false;
+  ZOO3D.scene.add(WALK.remoteAvatar);
+}
+/* ---------- 着せ替えパネル ---------- */
+function renderDressPanel(){
+  $("#wColorRow").innerHTML = AV_COLORS.map((c, i)=>
+    '<button type="button" class="swBtn' + (WALK.color === i ? " on" : "") + '" data-wcolor="' + i +
+    '" style="background:' + css(c) + '" aria-label="体の色 ' + (i + 1) + '"></button>').join("");
+  $("#wColorRow").querySelectorAll("[data-wcolor]").forEach(b=>{
+    b.addEventListener("click", ()=>{ WALK.color = +b.dataset.wcolor; refreshAvatar(); sendAv(); renderDressPanel(); });
+  });
+  $("#wAccRow").innerHTML = AV_ACCS.map((a, i)=>
+    '<button type="button" class="accBtn' + (WALK.acc === i ? " on" : "") + '" data-wacc="' + i + '">' + a.n + "</button>").join("");
+  $("#wAccRow").querySelectorAll("[data-wacc]").forEach(b=>{
+    b.addEventListener("click", ()=>{ WALK.acc = +b.dataset.wacc; refreshAvatar(); sendAv(); renderDressPanel(); });
+  });
+  const ni = $("#wNameIn");
+  if (document.activeElement !== ni) ni.value = WALK.name;
+}
+/* ---------- 来園者モードの操作配線 ---------- */
+$("#btnWalkMode").addEventListener("click", ()=>{ if (!WALK.on) enterWalk(); });
+$("#wBtnExit").addEventListener("click", exitWalk);
+$("#wBtnView").addEventListener("click", ()=>{
+  WALK.fp = !WALK.fp;
+  $("#wBtnView").textContent = WALK.fp ? "👀 一人称" : "👀 三人称";
+  if (WALK.avatar) WALK.avatar.visible = !WALK.fp;
+});
+$("#wBtnPhoto").addEventListener("click", takePhoto);
+$("#wBtnAlbum").addEventListener("click", showAlbum);
+$("#wBtnDress").addEventListener("click", ()=>{
+  renderDressPanel();
+  $("#dressPanel").classList.toggle("show");
+});
+$("#wBtnPause").addEventListener("click", ()=>{
+  WALK.paused = !WALK.paused;
+  $("#wBtnPause").textContent = WALK.paused ? "▶ 再開" : "⏸ 止める";
+  $("#wBtnPause").classList.toggle("on", WALK.paused);
+  toast(WALK.paused ? "⏸ 園の動きを一時停止したよ（お散歩と経営はそのまま続けられます）" : "▶ 再開！");
+});
+$("#wBtnDay").addEventListener("click", ()=> $("#btnNextDay").click());
+$("#wNameIn").addEventListener("change", e=>{
+  WALK.name = e.target.value.trim().slice(0, 8);
+  refreshAvatar(); sendAv();
+  toast("名前を「" + displayName() + "」にしたよ");
+});
+$("#emoteBar").innerHTML = EMOTES.map(e =>
+  '<button type="button" class="emoBtn" data-emote="' + e + '">' + e + "</button>").join("");
+$("#emoteBar").querySelectorAll("[data-emote]").forEach(b=>{
+  b.addEventListener("click", ()=> doEmote(b.dataset.emote));
+});
+(function wireJoy(){
+  const joy = $("#joy"), knob = $("#joyKnob");
+  const setKnob = (dx, dy)=>{ knob.style.transform = "translate(-50%,-50%) translate(" + dx + "px," + dy + "px)"; };
+  const upd = e=>{
+    const r = joy.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy), max = 40;
+    if (d > max){ dx = dx / d * max; dy = dy / d * max; }
+    setKnob(dx, dy);
+    WALK.joy.dx = dx / max; WALK.joy.dy = dy / max;
+  };
+  joy.addEventListener("pointerdown", e=>{ e.preventDefault(); joy.setPointerCapture(e.pointerId); WALK.joy.active = true; WALK.joy.id = e.pointerId; upd(e); });
+  joy.addEventListener("pointermove", e=>{ if (WALK.joy.active && e.pointerId === WALK.joy.id) upd(e); });
+  const end = e=>{ if (e.pointerId === WALK.joy.id){ WALK.joy.active = false; WALK.joy.dx = 0; WALK.joy.dy = 0; setKnob(0, 0); } };
+  joy.addEventListener("pointerup", end);
+  joy.addEventListener("pointercancel", end);
+})();
+window.addEventListener("keydown", e=>{
+  if (!WALK.on) return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  const k = e.key.toLowerCase();
+  if (k.indexOf("arrow") === 0) e.preventDefault();
+  WALK.keys[k] = true;
+  if (k === "c") $("#wBtnView").click();
+});
+window.addEventListener("keyup", e=>{ WALK.keys[e.key.toLowerCase()] = false; });
 
 /* =========================================================
    オンライン協力 (PeerJS / ホスト権威型)
@@ -3005,6 +3788,9 @@ function wireConn(conn, isHost){
       }
       return;
     }
+    /* 来園者モードのアバター＆エモート（軽量・双方向、そのまま反映） */
+    if (data.t === "av"){ setRemoteAvatar(data); return; }
+    if (data.t === "emote"){ showRemoteEmote(data.e); return; }
     if (isHost){
       if (data.t === "act"){
         if (data.seq <= NET.lastSeqFromGuest){ clog("重複seqを破棄: " + data.seq); return; }

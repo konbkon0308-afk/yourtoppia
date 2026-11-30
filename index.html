@@ -399,7 +399,7 @@
   <body>
     <header>
       <div class="logo">🦁 Yourtoppia <small>ユアトピア</small></div>
-      <span class="verchip">バージョン 7</span>
+      <span class="verchip">バージョン 8</span>
       <button class="headBtn" id="btnHelpTop" type="button" title="あそびかた・ルール説明を開きます">❓ あそびかた</button>
       <button class="headBtn" id="btnHome" type="button" title="タイトル画面に戻ります（確認が出ます）">🏠 タイトル</button>
       <div class="hud">
@@ -564,7 +564,7 @@
     <div id="titleScreen">
       <div class="titleInner">
         <div class="gameTitle"><span class="gtEmoji">🦁</span> <span class="gtText">Yourtoppia</span></div>
-        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 7</span></p>
+        <p class="gameSub">ユアトピア ― 動物園を豪華にして、目指せ世界一！<br />ローグライク動物園経営ゲーム <span class="verchip">バージョン 8</span></p>
 
         <div class="titleCard">
           <h3>🎯 あそびかた（かんたん）</h3>
@@ -599,14 +599,14 @@
           <p id="netMsg" style="color:#b3541e;font-weight:800"></p>
         </div>
 
-        <p style="text-align:center;font-size:.72rem;font-weight:700;opacity:.85">3D園内はドラッグで回転、ピンチでズーム。動物たちはローポリ3Dモデルで元気に動き回ります。</p>
+        <p style="text-align:center;font-size:.72rem;font-weight:700;opacity:.85">3D園内はドラッグで回転、ピンチでズーム。動物たちはまんまる可愛い3Dモデルで元気に動き回ります（瞬きや首かしげもするよ）。</p>
       </div>
     </div>
 
 <script>
 "use strict";
 /* =========================================================
-   Yourtoppia バージョン 7
+   Yourtoppia バージョン 8
    自由建築の経営シミュ： グリッド建築＋区画自動検出＋設備・満足度
    ローグライク動物園経営： ソロ / PeerJS協力（ホスト権威型）
    v4追加： 来園者モード（お散歩モード）― アバターで園内を歩行、
@@ -627,8 +627,15 @@
    購入・建築のコスト＆効果プレビューと赤字警告、放出・設備撤去の確認ダイアログ、
    空状態の案内、日次レポートの収支内訳（色分け）、HUD数値の増減表示（▲▼）、
    ランクアップ/日次サマリーのトースト通知。
+   v8改修： 全43種の見た目クオリティアップ（可愛さ最優先、次にリアリティ）。
+   頭大きめ・まんまる体型のデフォルメ、白目＋黒目＋ハイライトの大きな目、
+   ピンクの頬、種らしい耳・しっぽ、パステル寄りの体毛色と滑らかな曲面
+   （球・楕円・円柱中心）、模様の精度アップ、鼻・口・ひづめ等の小パーツ、
+   水辺の波紋を強化。待機モーション追加（瞬き・首かしげ・耳ぴく・しっぽ振り・
+   時々ぴょん/身震い）、赤ちゃんは頭大きめ＆一回り小さく。ラッコの仰向け＋
+   貝コツコツは維持・強化。ゲームシステム・数値・協力・セーブ仕様は変更なし。
    ========================================================= */
-const APP_VER = "7";
+const APP_VER = "8";
 const PEER_PREFIX = "yourtoppia-v6-";
 
 /* ---------- データ ---------- */
@@ -1311,9 +1318,9 @@ function cellFromWorld(wx, wz){
 const GEO = {};
 function initGeo(){
   GEO.box  = new THREE.BoxGeometry(1,1,1);
-  GEO.sph  = new THREE.SphereGeometry(0.5, 10, 8);
-  GEO.cone = new THREE.ConeGeometry(0.5, 1, 8);
-  GEO.cyl  = new THREE.CylinderGeometry(0.5, 0.5, 1, 7);
+  GEO.sph  = new THREE.SphereGeometry(0.5, 14, 11);
+  GEO.cone = new THREE.ConeGeometry(0.5, 1, 10);
+  GEO.cyl  = new THREE.CylinderGeometry(0.5, 0.5, 1, 9);
   GEO.dod  = new THREE.DodecahedronGeometry(0.5);
   GEO.circ = new THREE.CircleGeometry(0.5, 22);
   GEO.torus= new THREE.TorusGeometry(0.5, 0.18, 6, 14);
@@ -1348,7 +1355,7 @@ function patternTexture(kind, baseCss, patCss){
       cx.closePath(); cx.fill();
     }
   } else if (kind === "spots"){
-    for (let i=0;i<16;i++){
+    for (let i=0;i<22;i++){
       cx.beginPath();
       cx.ellipse(sr()*128, sr()*128, 7+sr()*11, 5+sr()*8, sr()*3, 0, Math.PI*2); cx.fill();
     }
@@ -1398,9 +1405,26 @@ function makeAntler(big, mat){
   }
   return g;
 }
+/* v8: 大きな目（白目＋黒目＋ハイライト2点）＋瞬き用に目グループを登録 */
 function addEyes(headG, hw, hh, hl, dy){
+  if (!headG.userData) headG.userData = {};
+  const eyes = headG.userData.eyes = headG.userData.eyes || [];
+  const zBase = hl*0.46 + (headG.userData.maskZ || 0);
   [-1,1].forEach(sd=>{
-    headG.add(part(GEO.sph, M(0x1c1a18), 0.075, 0.075, 0.075, sd*hw*0.34, dy||0.04, hl*0.36));
+    const eg = new THREE.Group();
+    eg.position.set(sd*hw*0.3, dy||0.04, zBase);
+    const white = part(GEO.sph, M(0xffffff), 0.125, 0.135, 0.07, 0, 0, 0); white.castShadow = false; eg.add(white);
+    const pupil = part(GEO.sph, M(0x241d18), 0.082, 0.092, 0.05, 0, 0.004, 0.038); pupil.castShadow = false; eg.add(pupil);
+    const hl1 = part(GEO.sph, M(0xffffff), 0.03, 0.03, 0.02, 0.026, 0.032, 0.078); hl1.castShadow = false; eg.add(hl1);
+    const hl2 = part(GEO.sph, M(0xffffff), 0.016, 0.016, 0.012, -0.022, -0.02, 0.082); hl2.castShadow = false; eg.add(hl2);
+    headG.add(eg); eyes.push(eg);
+  });
+}
+/* v8: ほんのりピンクの頬 */
+function addCheeks(headG, hw, hl, dy){
+  [-1,1].forEach(sd=>{
+    const ch = part(GEO.sph, M(0xf6a3b5), hw*0.3, hw*0.19, 0.05, sd*hw*0.4, dy, hl*0.38);
+    ch.castShadow = false; headG.add(ch);
   });
 }
 function buildQuad(cfg){
@@ -1411,8 +1435,8 @@ function buildQuad(cfg){
   const bodyY = legLen + bh/2;
   const bodyG = new THREE.Group(); g.add(bodyG); anim.bodyG = bodyG;
   const bm = bodyMat(cfg);
-  bodyG.add(part(GEO.box, bm, bw, bh, bl, 0, bodyY, 0));
-  if (cfg.belly) bodyG.add(part(GEO.box, M(cfg.belly), bw*0.94, bh*0.55, bl*0.96, 0, bodyY - bh*0.3, 0));
+  bodyG.add(part(GEO.sph, bm, bw*1.04, bh*1.06, bl*1.03, 0, bodyY, 0));
+  if (cfg.belly) bodyG.add(part(GEO.sph, M(cfg.belly), bw*0.82, bh*0.72, bl*0.86, 0, bodyY - bh*0.24, bl*0.09));
   if (cfg.hump){
     for (let i=0;i<cfg.hump;i++){
       const hz = cfg.hump===1 ? 0 : (i===0 ? bl*0.18 : -bl*0.18);
@@ -1424,6 +1448,7 @@ function buildQuad(cfg){
   [[-lx,lz],[lx,lz],[-lx,-lz],[lx,-lz]].forEach(p=>{
     const hip = new THREE.Group(); hip.position.set(p[0], legLen, p[1]);
     hip.add(part(GEO.cyl, legMat, legR*2, legLen, legR*2, 0, -legLen/2, 0));
+    hip.add(part(GEO.cyl, M(cfg.hoofC!=null ? cfg.hoofC : 0x6b5138), legR*2.25, 0.07, legR*2.25, 0, -legLen + 0.03, 0.01));
     bodyG.add(hip); anim.legs.push(hip);
   });
   /* 首＋頭 */
@@ -1434,36 +1459,42 @@ function buildQuad(cfg){
   anim.neckBase = neckG.rotation.x;
   bodyG.add(neckG); anim.neckG = neckG;
   if (neckLen > 0.05){
-    neckG.add(part(GEO.box, bm, bw*0.42, neckLen + 0.25, bw*0.48, 0, neckLen/2, 0));
+    neckG.add(part(GEO.cyl, bm, bw*0.46, neckLen + 0.25, bw*0.5, 0, neckLen/2, 0));
     if (cfg.maneRidge) neckG.add(part(GEO.box, M(cfg.maneRidge), 0.09, neckLen + 0.22, bw*0.52, 0, neckLen/2 + 0.04, -bw*0.3));
   }
   const headG = new THREE.Group(); headG.position.set(0, neckLen + 0.12, 0.05);
   neckG.add(headG); anim.headG = headG;
-  const hs = cfg.headS||1, hw = 0.4*hs, hh = 0.38*hs, hl = 0.44*hs;
-  if (cfg.mane) headG.add(part(GEO.sph, M(cfg.mane), hw*2.35, hh*2.25, hl*1.55, 0, 0.02, -0.1));
-  headG.add(part(GEO.box, bm, hw, hh, hl, 0, 0, 0));
+  const hs = (cfg.headS||1) * 1.22, hw = 0.4*hs, hh = 0.38*hs, hl = 0.44*hs;
+  if (cfg.mane) headG.add(part(GEO.sph, M(cfg.mane), hw*2.3, hh*2.2, hl*1.5, 0, 0.02, -0.1));
+  headG.add(part(GEO.sph, bm, hw*1.06, hh*1.04, hl*1.04, 0, 0, 0));
   const snoutL = cfg.snoutL!=null ? cfg.snoutL : 0.2;
   const snoutW = cfg.bigSnout ? 0.98 : 0.62;
-  headG.add(part(GEO.box, M(cfg.snout!=null ? cfg.snout : (cfg.belly||cfg.c)), hw*snoutW, hh*(cfg.bigSnout?0.72:0.55), snoutL, 0, -hh*0.16, hl/2 + snoutL/2 - 0.02));
-  headG.add(part(GEO.box, M(cfg.noseC!=null ? cfg.noseC : 0x2b2320), hw*0.3, hh*0.18, 0.05, 0, -hh*0.14, hl/2 + snoutL - 0.015));
+  headG.add(part(GEO.sph, M(cfg.snout!=null ? cfg.snout : (cfg.belly||cfg.c)), hw*snoutW, hh*(cfg.bigSnout?0.72:0.58), snoutL*1.05, 0, -hh*0.16, hl/2 + snoutL/2 - 0.04));
+  headG.add(part(GEO.sph, M(cfg.noseC!=null ? cfg.noseC : 0x2b2320), hw*0.32, hh*0.2, 0.07, 0, -hh*0.1, hl/2 + snoutL - 0.01));
+  headG.add(part(GEO.box, M(0x7a4a3a), hw*0.2, 0.022, 0.02, 0, -hh*0.3, hl/2 + snoutL*0.55));
   if (cfg.bigSnout){
     [-1,1].forEach(sd=> headG.add(part(GEO.sph, M(0x6e6274), 0.07, 0.05, 0.07, sd*hw*0.25, hh*0.12, hl/2 + snoutL - 0.05)));
   }
-  if (cfg.mask) headG.add(part(GEO.box, M(cfg.mask), hw*0.82, hh*0.52, 0.06, 0, hh*0.12, hl/2 + 0.005));
-  addEyes(headG, hw, hh, hl, cfg.mask ? -0.02 : 0.05);
+  if (cfg.mask){ headG.add(part(GEO.box, M(cfg.mask), hw*0.82, hh*0.52, 0.06, 0, hh*0.12, hl/2 + 0.005)); headG.userData.maskZ = 0.055; }
+  addEyes(headG, hw, hh, hl, cfg.mask ? 0.1 : 0.05);
+  addCheeks(headG, hw, hl, -hh*0.18);
   /* 耳 */
   const earC = cfg.earC!=null ? cfg.earC : cfg.c;
   if (cfg.ear === "point"){
     [-1,1].forEach(sd=>{
       const e = part(GEO.cone, M(earC), 0.17, 0.3, 0.11, sd*hw*0.36, hh*0.58, -0.02);
-      e.rotation.z = -sd*0.15; headG.add(e);
+      e.rotation.z = -sd*0.15; e.userData.baseRz = -sd*0.15; e.userData.sd = sd;
+      (anim.ears = anim.ears || []).push(e); headG.add(e);
     });
   } else if (cfg.ear === "round"){
     [-1,1].forEach(sd=> headG.add(part(GEO.sph, M(earC), 0.18, 0.18, 0.09, sd*hw*0.52, hh*0.42, -0.02)));
   } else if (cfg.ear === "big"){
     [-1,1].forEach(sd=>{
       const e = part(GEO.cone, M(earC), 0.36, 0.55, 0.11, sd*hw*0.42, hh*0.66, -0.02);
-      e.rotation.z = -sd*0.3; headG.add(e);
+      e.rotation.z = -sd*0.3; e.userData.baseRz = -sd*0.3; e.userData.sd = sd;
+      const inner = part(GEO.cone, M(0xf6c9d4), 0.2, 0.34, 0.05, sd*hw*0.42, hh*0.62, 0.045);
+      inner.rotation.z = -sd*0.3; headG.add(inner);
+      (anim.ears = anim.ears || []).push(e); headG.add(e);
     });
   }
   if (cfg.nemes){
@@ -1552,18 +1583,20 @@ function buildBird(cfg){
   const headG = new THREE.Group();
   headG.position.set(0, neckL > 0.1 ? neckL + 0.1 : 0.24, neckL > 0.1 ? 0.1 : 0.1);
   neckG.add(headG); anim.headG = headG;
-  const hr = cfg.owl ? 0.3 : 0.21;
+  const hr = (cfg.owl ? 0.3 : 0.21) * 1.18;
   headG.add(part(GEO.sph, M(cfg.headC||cfg.c), hr*2, hr*2, hr*2, 0, 0, 0));
   if (cfg.owl){
     [-1,1].forEach(sd=>{
       const disc = part(GEO.cyl, M(0xfdf6e0), 0.17, 0.03, 0.17, sd*0.12, 0.03, hr*0.8);
       disc.rotation.x = Math.PI/2; headG.add(disc);
       headG.add(part(GEO.sph, M(cfg.eyeRing||0x1c1a18), 0.055, 0.055, 0.055, sd*0.12, 0.03, hr*0.97));
+      headG.add(part(GEO.sph, M(0xffffff), 0.02, 0.02, 0.02, sd*0.12 + 0.018, 0.055, hr*1.0));
       const tuft = part(GEO.cone, M(cfg.c), 0.1, 0.2, 0.07, sd*0.17, hr*0.95, 0);
       tuft.rotation.z = -sd*0.3; headG.add(tuft);
     });
   } else {
     addEyes(headG, hr*2, hr*2, hr*2, 0.05);
+    addCheeks(headG, hr*2, hr*2, -hr*0.35);
   }
   if (cfg.headTop) headG.add(part(GEO.box, M(cfg.headTop), hr*1.1, hr*0.5, hr*1.1, 0, hr*0.72, 0.04));
   if (cfg.crest){
@@ -1588,12 +1621,14 @@ function buildPenguin(cfg){
   const g = new THREE.Group();
   const anim = { mode:"penguin", phase:Math.random()*6.28, speed:rnd(3.4,4.4), scale:cfg.s||1, flippers:[] };
   const bodyG = new THREE.Group(); g.add(bodyG); anim.bodyG = bodyG;
-  bodyG.add(part(GEO.sph, M(cfg.c), 0.62, 0.9, 0.6, 0, 0.55, 0));
-  bodyG.add(part(GEO.sph, M(cfg.belly), 0.48, 0.68, 0.32, 0, 0.48, 0.17));
-  bodyG.add(part(GEO.sph, M(cfg.c), 0.46, 0.44, 0.44, 0, 1.12, 0.01));
+  bodyG.add(part(GEO.sph, M(cfg.c), 0.66, 0.88, 0.64, 0, 0.55, 0));
+  bodyG.add(part(GEO.sph, M(cfg.belly), 0.5, 0.68, 0.34, 0, 0.48, 0.17));
+  bodyG.add(part(GEO.sph, M(cfg.c), 0.54, 0.5, 0.5, 0, 1.14, 0.01));
   [-1,1].forEach(sd=>{
-    bodyG.add(part(GEO.sph, M(0xffffff), 0.1, 0.12, 0.06, sd*0.1, 1.17, 0.19));
-    bodyG.add(part(GEO.sph, M(0x1c1a18), 0.05, 0.05, 0.05, sd*0.1, 1.17, 0.23));
+    bodyG.add(part(GEO.sph, M(0xffffff), 0.13, 0.15, 0.07, sd*0.11, 1.19, 0.21));
+    bodyG.add(part(GEO.sph, M(0x241d18), 0.065, 0.075, 0.05, sd*0.11, 1.2, 0.26));
+    bodyG.add(part(GEO.sph, M(0xffffff), 0.022, 0.022, 0.018, sd*0.11 + 0.02, 1.23, 0.29));
+    const chk = part(GEO.sph, M(0xf6a3b5), 0.09, 0.06, 0.04, sd*0.19, 1.1, 0.2); chk.castShadow = false; bodyG.add(chk);
     const sh = new THREE.Group(); sh.position.set(sd*0.32, 0.78, 0);
     const fl = part(GEO.box, M(cfg.c), 0.09, 0.52, 0.24, 0, -0.22, 0);
     fl.rotation.z = sd*0.35; sh.add(fl); bodyG.add(sh); anim.flippers.push(sh);
@@ -1633,12 +1668,15 @@ function buildPrimate(cfg){
     bodyG.add(hip); anim.legs.push(hip);
   });
   const headG = new THREE.Group(); headG.position.set(0, 1.24, 0.1); bodyG.add(headG); anim.headG = headG;
-  headG.add(part(GEO.sph, M(cfg.c), 0.44, 0.42, 0.42, 0, 0, 0));
+  headG.add(part(GEO.sph, M(cfg.c), 0.52, 0.49, 0.49, 0, 0, 0));
   const face = part(GEO.cyl, M(cfg.face), 0.3, 0.05, 0.3, 0, -0.01, 0.17);
   face.rotation.x = Math.PI/2 - 0.15; headG.add(face);
   headG.add(part(GEO.box, M(cfg.face), 0.17, 0.1, 0.1, 0, -0.1, 0.22));
   [-1,1].forEach(sd=>{
-    headG.add(part(GEO.sph, M(0x1c1a18), 0.05, 0.05, 0.05, sd*0.075, 0.05, 0.21));
+    headG.add(part(GEO.sph, M(0xffffff), 0.085, 0.09, 0.05, sd*0.085, 0.06, 0.22));
+    headG.add(part(GEO.sph, M(0x241d18), 0.05, 0.055, 0.04, sd*0.085, 0.06, 0.25));
+    headG.add(part(GEO.sph, M(0xffffff), 0.018, 0.018, 0.014, sd*0.085 + 0.016, 0.085, 0.28));
+    const chk2 = part(GEO.sph, M(0xf6a3b5), 0.08, 0.055, 0.03, sd*0.17, -0.04, 0.2); chk2.castShadow = false; headG.add(chk2);
     headG.add(part(GEO.sph, M(cfg.c), 0.13, 0.13, 0.07, sd*0.23, 0.03, 0));
   });
   if (cfg.sloth) headG.add(part(GEO.box, M(0x4a3b28), 0.3, 0.09, 0.05, 0, 0.05, 0.2));
@@ -1672,6 +1710,7 @@ function buildCritter(cfg){
         bodyG.add(part(GEO.sph, bm, 0.17, 0.17, 0.17, sd*0.18, 0.52, 0.1));
         bodyG.add(part(GEO.sph, M(0xffffff), 0.11, 0.11, 0.11, sd*0.18, 0.55, 0.13));
         bodyG.add(part(GEO.sph, M(0x1c1a18), 0.055, 0.055, 0.055, sd*0.18, 0.56, 0.2));
+        bodyG.add(part(GEO.sph, M(0xffffff), 0.02, 0.02, 0.018, sd*0.18 + 0.018, 0.585, 0.235));
         bodyG.add(part(GEO.sph, bm, 0.24, 0.2, 0.36, sd*0.35, 0.15, -0.12));
         const fl = part(GEO.cyl, bm, 0.07, 0.24, 0.07, sd*0.2, 0.12, 0.24); fl.rotation.x = 0.3; bodyG.add(fl);
       });
@@ -1679,8 +1718,9 @@ function buildCritter(cfg){
     } else {
       bodyG.add(part(GEO.sph, bm, 0.56, 0.52, 0.66, 0, 0.33, 0));
       const headG = new THREE.Group(); headG.position.set(0, 0.64, 0.26); bodyG.add(headG); anim.headG = headG;
-      headG.add(part(GEO.sph, bm, 0.38, 0.36, 0.36, 0, 0, 0));
-      addEyes(headG, 0.38, 0.36, 0.36, 0.04);
+      headG.add(part(GEO.sph, bm, 0.43, 0.4, 0.4, 0, 0, 0));
+      addEyes(headG, 0.43, 0.4, 0.4, 0.04);
+      addCheeks(headG, 0.43, 0.4, -0.07);
       headG.add(part(GEO.box, M(0xe88aa0), 0.07, 0.05, 0.04, 0, -0.05, 0.19));
       anim.ears = [];
       [-1,1].forEach(sd=>{
@@ -1701,6 +1741,7 @@ function buildCritter(cfg){
     const headG = new THREE.Group(); headG.position.set(0, 0.38, 0.7); bodyG.add(headG); anim.headG = headG;
     headG.add(part(GEO.sph, M(0x7d9a4a), 0.27, 0.24, 0.27, 0, 0, 0));
     addEyes(headG, 0.27, 0.24, 0.27, 0.04);
+    addCheeks(headG, 0.27, 0.27, -0.05);
     [[-0.3,0.32],[0.3,0.32],[-0.3,-0.32],[0.3,-0.32]].forEach(p=>{
       const hip = new THREE.Group(); hip.position.set(p[0], 0.2, p[1]);
       hip.add(part(GEO.cyl, M(0x7d9a4a), 0.17, 0.2, 0.17, 0, -0.1, 0));
@@ -1807,6 +1848,7 @@ function buildCritter(cfg){
     headG.add(part(GEO.box, M(cfg.belly||0xd8dce0), 0.2, 0.12, 0.12, 0, -0.07, 0.18));
     headG.add(part(GEO.box, M(0x2b2320), 0.09, 0.05, 0.04, 0, -0.02, 0.25));
     addEyes(headG, 0.4, 0.36, 0.38, 0.06);
+    addCheeks(headG, 0.4, 0.38, -0.08);
     anim.flippers = [];
     [-1,1].forEach(sd=>{
       const fl = part(GEO.box, bm, 0.1, 0.3, 0.44, sd*0.32, 0.22, 0.22);
@@ -1826,7 +1868,10 @@ function buildCritter(cfg){
     headG.add(part(GEO.sph, M(cfg.face || 0xe9d6ae), 0.36, 0.32, 0.3, 0, -0.03, 0.12));
     headG.add(part(GEO.box, M(0x2b2320), 0.1, 0.06, 0.05, 0, 0.0, 0.28));
     [-1,1].forEach(sd=>{
-      headG.add(part(GEO.sph, M(0x1c1a18), 0.07, 0.07, 0.07, sd*0.11, 0.07, 0.24));
+      headG.add(part(GEO.sph, M(0xffffff), 0.1, 0.11, 0.06, sd*0.11, 0.08, 0.22));
+      headG.add(part(GEO.sph, M(0x241d18), 0.06, 0.07, 0.05, sd*0.11, 0.08, 0.26));
+      headG.add(part(GEO.sph, M(0xffffff), 0.02, 0.02, 0.016, sd*0.11 + 0.018, 0.105, 0.295));
+      const chk3 = part(GEO.sph, M(0xf6a3b5), 0.09, 0.06, 0.04, sd*0.17, -0.02, 0.18); chk3.castShadow = false; headG.add(chk3);
       headG.add(part(GEO.sph, bm, 0.13, 0.13, 0.08, sd*0.2, 0.16, -0.02));
     });
     /* お腹の上に抱えた貝と石 */
@@ -1854,6 +1899,10 @@ function buildCritter(cfg){
       new THREE.MeshBasicMaterial({ color:0xeaf7ff, transparent:true, opacity:0.45, side:THREE.DoubleSide }));
     ripple.rotation.x = -Math.PI/2; ripple.position.y = 0.05; ripple.castShadow = false;
     g.add(ripple); anim.ripple = ripple;
+    const ripple2 = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 26),
+      new THREE.MeshBasicMaterial({ color:0xeaf7ff, transparent:true, opacity:0.25, side:THREE.DoubleSide }));
+    ripple2.rotation.x = -Math.PI/2; ripple2.position.y = 0.04; ripple2.castShadow = false;
+    g.add(ripple2); anim.ripple2 = ripple2;
     anim.topY = 1.05;
   }
   return { group:g, anim };
@@ -1905,8 +1954,26 @@ const MODELS = [
   { t:"quad", s:1.1, c:0xe8892a, pat:"stripes", pc:"#2e2620", belly:0xfdf3e3, ear:"round", legLen:.55, tail:{l:.7} },    // トラ
   { t:"primate", s:.7, c:0xe8b13c, face:0x9fc6e8, belly:0xf7dc8a, tailL:1.0 },                                          // ゴールデンモンキー
 ];
+/* v8: 体毛色をパステル寄りに柔らかくする（種の判別色は保つ） */
+function lightenCol(hex, amt){
+  const r = (hex >> 16) & 255, gg = (hex >> 8) & 255, b = hex & 255;
+  const f = (v)=> Math.round(v + (255 - v) * amt);
+  return (f(r) << 16) | (f(gg) << 8) | f(b);
+}
+function cuteCfg(src){
+  const o = Object.assign({}, src);
+  ["c","belly","wing","face","backC","mane","snout","earC","legC","headC","tailC","mask","crest","accent","accent2"].forEach(k=>{
+    if (typeof o[k] === "number") o[k] = lightenCol(o[k], k === "c" ? 0.13 : 0.16);
+  });
+  if (o.tail && typeof o.tail === "object"){
+    o.tail = Object.assign({}, o.tail);
+    if (typeof o.tail.c === "number") o.tail.c = lightenCol(o.tail.c, 0.13);
+    if (typeof o.tail.tuft === "number") o.tail.tuft = lightenCol(o.tail.tuft, 0.1);
+  }
+  return o;
+}
 function buildAnimal(spIdx){
-  const cfg = MODELS[spIdx] || MODELS[0];
+  const cfg = cuteCfg(MODELS[spIdx] || MODELS[0]);
   if (cfg.t === "quad") return buildQuad(cfg);
   if (cfg.t === "bird") return buildBird(cfg);
   if (cfg.t === "penguin") return buildPenguin(cfg);
@@ -1919,12 +1986,30 @@ function animateAnimal(u, t){
   const a = u.anim, ph = u.ph;
   if (!a) return;
   const ws = t * a.speed + ph;
+  /* v8: かわいい待機モーション（瞬き・首かしげ・耳ぴく） */
+  const eyes8 = a.headG && a.headG.userData ? a.headG.userData.eyes : null;
+  if (eyes8 && eyes8.length){
+    const period = 2.6 + (ph % 1.7);
+    const lt = (t + ph * 1.31) % period;
+    const ey = lt < 0.13 ? 0.15 : 1;
+    eyes8.forEach(e=>{ e.scale.y = ey; });
+  }
+  if (a.headG && a.mode !== "undulate"){
+    const tiltP = Math.pow(Math.max(0, Math.sin(t * 0.21 + ph * 2.9)), 10);
+    a.headG.rotation.z = Math.sin(t * 0.55 + ph) * 0.05 + tiltP * 0.3 * Math.sin(ph * 7);
+  }
+  if (a.ears && a.mode !== "hop"){
+    a.ears.forEach((e, i)=>{
+      const tw = Math.pow(Math.max(0, Math.sin(t * 0.8 + ph * 2.2 + i * 1.9)), 14) * Math.sin(t * 26 + i) * 0.22;
+      if (e.userData && e.userData.baseRz != null) e.rotation.z = e.userData.baseRz + tw * (e.userData.sd || 1);
+    });
+  }
   if (a.mode === "quad"){
     a.legs.forEach((leg, i)=>{ leg.rotation.x = Math.sin(ws + (i===0||i===3 ? 0 : Math.PI)) * 0.5; });
     a.bodyG.position.y = Math.abs(Math.sin(ws)) * 0.045;
     a.bodyG.rotation.z = Math.sin(ws) * 0.028;
     if (a.neckG) a.neckG.rotation.x = a.neckBase + Math.sin(ws * 0.5 + 1) * 0.07;
-    if (a.tailG) a.tailG.rotation.y = Math.sin(t * 2.2 + ph) * 0.35;
+    if (a.tailG) a.tailG.rotation.y = Math.sin(t * 2.2 + ph) * (0.32 + Math.pow(Math.max(0, Math.sin(t * 0.33 + ph * 2.7)), 6) * 0.45);
   } else if (a.mode === "bird"){
     a.legs.forEach((leg, i)=>{ leg.rotation.x = Math.sin(ws + (i===0 ? 0 : Math.PI)) * 0.35; });
     a.bodyG.position.y = Math.abs(Math.sin(ws)) * 0.03;
@@ -1975,11 +2060,24 @@ function animateAnimal(u, t){
     const tap = burst * Math.sin(t * 15 + ph) * 0.3;
     if (a.arms) a.arms.forEach((arm, i)=>{ arm.rotation.x = tap * (i === 0 ? 1 : 0.8); });
     if (a.shellG) a.shellG.position.y = (a.shellY || 0.62) + Math.abs(tap) * 0.1;
+    if (a.headG) a.headG.rotation.x = -burst * 0.18;
     if (a.ripple){
       const s = 1 + Math.sin(t * 0.85 + ph) * 0.1 + burst * 0.12;
       a.ripple.scale.set(s, s, 1);
       a.ripple.material.opacity = 0.3 + burst * 0.25;
     }
+  }
+  /* v8: 時々ぴょんっと跳ねる／身震い（ラッコ・アザラシの浮遊系とは重ねない） */
+  if (a.bodyG && a.mode !== "rakko" && a.mode !== "seal"){
+    const hopP = Math.pow(Math.max(0, Math.sin(t * 0.17 + ph * 4.3)), 22);
+    if (hopP > 0.02) a.bodyG.position.y += hopP * Math.abs(Math.sin(t * 9 + ph)) * 0.13;
+    const shP = Math.pow(Math.max(0, Math.sin(t * 0.29 + ph * 5.1)), 26);
+    if (shP > 0.02) a.bodyG.rotation.z += shP * Math.sin(t * 38) * 0.035;
+  }
+  if (a.mode === "rakko" && a.ripple2){
+    const s2 = 1.25 + Math.sin(t * 0.85 + ph + 1.4) * 0.12;
+    a.ripple2.scale.set(s2, s2, 1);
+    a.ripple2.material.opacity = 0.16 + Math.max(0, Math.sin(t * 0.85 + ph + 1.4)) * 0.14;
   }
 }
 
@@ -2901,7 +2999,8 @@ function syncThree(){
       rot: Math.random()*6.28, anim: anim,
     };
     grp.position.set(grp.userData.hx, 0.02, grp.userData.hz);
-    grp.scale.setScalar((anim.scale || 1) * (a.baby ? 0.55 : 1));
+    grp.scale.setScalar((anim.scale || 1) * (a.baby ? 0.52 : 1));
+    if (a.baby && anim.headG) anim.headG.scale.setScalar(1.3);
     if (sp.r >= 2){
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.72, 24),
         new THREE.MeshBasicMaterial({ color: sp.r === 3 ? 0xf7c948 : 0xcfa6ec, side:THREE.DoubleSide }));
